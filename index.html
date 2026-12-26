@@ -178,7 +178,7 @@ let lockPin=localStorage.getItem('zaeem_pin')||'';
 const TTS_ENGINES={browser:'المتصفح',edge:'بشري'};
 $('ttsLabel').textContent=TTS_ENGINES[ttsEngine]||ttsEngine;
 
-/* ====== القفل ====== */
+/* القفل */
 let pinBuffer='';
 function showLock(){
   if(!lockPin)return;
@@ -199,13 +199,13 @@ $('lockBtn').onclick=()=>{
   else{const v=prompt('أدخل رمز PIN (4 أرقام):');if(/^\d{4}$/.test(v||'')){lockPin=v;localStorage.setItem('zaeem_pin',v)}}
 };
 
-/* ====== الذاكرة ====== */
+/* الذاكرة */
 try{memory=JSON.parse(localStorage.getItem('zaeem_memory')||'{}')}catch{}
 function saveMemory(){localStorage.setItem('zaeem_memory',JSON.stringify(memory))}
 function memoryContext(){return memory.name?'\nاسم المستخدم: '+memory.name:''}
 function extractMemory(q){const n=q.match(/(?:اسمي|أنا|انا)\s+([\u0600-\u06FFa-zA-Z]{2,20})/);if(n){memory.name=n[1];saveMemory()}}
 
-/* ====== المحادثات ====== */
+/* المحادثات */
 try{conversations=JSON.parse(localStorage.getItem('zaeem_convs')||'[]')}catch{}
 if(!conversations.length){currentConvId='c'+Date.now();conversations=[{id:currentConvId,messages:[],ts:Date.now()}]}
 else{currentConvId=localStorage.getItem('zaeem_current')||conversations[0].id;history=conversations.find(c=>c.id===currentConvId)?.messages||[]}
@@ -217,7 +217,7 @@ function saveConversations(){
   localStorage.setItem('zaeem_current',currentConvId);
 }
 
-/* ====== الصوت ====== */
+/* الصوت */
 const synth=window.speechSynthesis;
 function stopAllAudio(){if(synth)synth.cancel();document.querySelectorAll('audio').forEach(a=>a.pause())}
 async function speak(text){
@@ -239,7 +239,7 @@ async function speak(text){
 }
 $('voiceBtn').onclick=()=>{voiceOn=!voiceOn;$('voiceBtn').style.opacity=voiceOn?'1':'.4';if(!voiceOn)stopAllAudio()};
 
-/* ====== Markdown ====== */
+/* Markdown */
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function mdToHtml(md){
   let html=escapeHtml(md);
@@ -253,7 +253,7 @@ function mdToHtml(md){
   return html.split(/\n{2,}/).map(p=>/^<(pre|h3|ul|ol)/.test(p.trim())?p:`<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
 }
 
-/* ====== الرسائل ====== */
+/* الرسائل */
 function showChat(){welcomeScreen.classList.add('hidden');chatScreen.classList.remove('hidden')}
 function addUser(text,imgUrl){
   showChat();
@@ -278,7 +278,7 @@ function addActions(el,text){
   a.append(cp,sp);el.appendChild(a);
 }
 
-/* ====== Groq ====== */
+/* Groq */
 async function callGroq(body,stream=false){
   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
     method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},body:JSON.stringify(body)
@@ -287,80 +287,45 @@ async function callGroq(body,stream=false){
   return stream?r:r.json();
 }
 
-/* ====== Gemini Stream (اللي أرسلته) ====== */
+/* ====== Gemini (النسخة البسيطة اللي أرسلتها) ====== */
 async function streamGemini(q, onChunk) {
   const key = (geminiKey || localStorage.getItem("zaeem_gemini_key") || "").trim();
-  if (!key) throw new Error("أدخل مفتاح Gemini API أولاً من القائمة.");
+  if (!key) throw new Error("أدخل مفتاح Gemini من القائمة أولاً.");
 
-  const sys = `أنت زعيم AI، مساعد ذكي عملي وواضح. أجب بنفس لغة المستخدم بإيجاز ودقة.${memoryContext()} استخدم Markdown.`;
   const contents = [
-    ...history.slice(-10).map(m => ({
+    ...history.slice(-8).map(m => ({
       role: m.role === "assistant" ? "model" : "user",
       parts: [{ text: m.content }]
     })),
     { role: "user", parts: [{ text: q }] }
   ];
 
-  const attempts = [
-    {
-      url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key }
-    },
-    {
-      url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key }
-    },
-    {
-      url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`,
-      headers: { "Content-Type": "application/json" }
-    }
-  ];
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents,
+      generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
+    })
+  });
 
-  let lastErr = "";
-  for (const att of attempts) {
-    try {
-      const r = await fetch(att.url, {
-        method: "POST",
-        headers: att.headers,
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: sys }] },
-          contents,
-          generationConfig: { temperature: 0.7, maxOutputTokens: 1500 }
-        })
-      });
-      if (!r.ok) {
-        const errText = await r.text();
-        throw new Error(`HTTP ${r.status}: ${errText.slice(0, 180)}`);
-      }
-      const reader = r.body.getReader(), dec = new TextDecoder();
-      let buf = "", full = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const lines = buf.split("\n");
-        buf = lines.pop();
-        for (const line of lines) {
-          const trim = line.trim();
-          if (!trim.startsWith("data:")) continue;
-          const data = trim.slice(5).trim();
-          if (!data || data === "[DONE]") continue;
-          try {
-            const json = JSON.parse(data);
-            const delta = (json.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
-            if (delta) { full += delta; onChunk(full); }
-          } catch {}
-        }
-      }
-      if (full) return full;
-    } catch (e) {
-      lastErr = e.message;
-    }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    throw new Error(data?.error?.message || `HTTP ${r.status}`);
   }
-  throw new Error(lastErr || "تعذر الاتصال بـ Gemini.");
+
+  const text = (data.candidates?.[0]?.content?.parts || [])
+    .map(p => p.text || "")
+    .join("")
+    .trim();
+
+  if (!text) throw new Error("لم يرجّع Gemini نصاً.");
+  onChunk(text);
+  return text;
 }
 
-/* ====== ضغط الصور ====== */
+/* ضغط الصور */
 function compressImage(dataUrl,max=1024){
   return new Promise(res=>{
     const img=new Image();
@@ -374,7 +339,7 @@ function compressImage(dataUrl,max=1024){
   });
 }
 
-/* ====== تحليل الصور ====== */
+/* تحليل الصورة */
 async function analyzeImage(imgDataUrl,q,sys){
   let last='';
   for(const model of VISION_MODELS){
@@ -402,39 +367,25 @@ async function analyzeImage(imgDataUrl,q,sys){
   throw new Error('تعذر تحليل الصورة. '+last);
 }
 
-/* ====== زر المعرض ====== */
+/* المعرض */
 $('galleryBtn').onclick=()=>galleryInput.click();
 galleryInput.onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=ev=>{
-    attachedImage=ev.target.result;
-    attachImg.style.display='';
-    attachImg.src=ev.target.result;
-    $('attachText').textContent=f.name||'صورة';
-    attachPreview.classList.remove('hidden');
-    input.focus();
-  };
+  r.onload=ev=>{attachedImage=ev.target.result;attachImg.style.display='';attachImg.src=ev.target.result;$('attachText').textContent=f.name||'صورة';attachPreview.classList.remove('hidden');input.focus()};
   r.readAsDataURL(f);
 };
 
-/* ====== الكاميرا ====== */
+/* الكاميرا */
 $('cameraBtn').onclick=()=>cameraInput.click();
 cameraInput.onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=ev=>{
-    attachedImage=ev.target.result;
-    attachImg.style.display='';
-    attachImg.src=ev.target.result;
-    $('attachText').textContent=f.name||'صورة';
-    attachPreview.classList.remove('hidden');
-    input.focus();
-  };
+  r.onload=ev=>{attachedImage=ev.target.result;attachImg.style.display='';attachImg.src=ev.target.result;$('attachText').textContent=f.name||'صورة';attachPreview.classList.remove('hidden');input.focus()};
   r.readAsDataURL(f);
 };
 
-/* ====== الملف ====== */
+/* الملف */
 $('fileBtn').onclick=()=>fileInput.click();
 fileInput.onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
@@ -452,8 +403,6 @@ async function doOCR(imgData){
   const{data:{text}}=await Tesseract.recognize(imgData,'ara+eng',{logger:()=>{}});
   return text.trim();
 }
-
-/* ====== توليد الصور ====== */
 async function makeImage(prompt){
   let enPrompt=prompt;
   try{
@@ -477,12 +426,11 @@ async function makeImage(prompt){
   return url;
 }
 
-/* ====== الإرسال الرئيسي ====== */
+/* الإرسال */
 async function send(q){
   q=(q||'').trim();if(!q&&!attachedImage&&!attachedText)return;if(busy)return;
   busy=true;const current=session;input.value='';sendBtn.disabled=true;extractMemory(q);
 
-  /* صورة */
   if(attachedImage){
     const raw=attachedImage;attachedImage=null;attachImg.style.display='';attachPreview.classList.add('hidden');
     addUser(q||'حلل الصورة',raw);
@@ -499,13 +447,11 @@ async function send(q){
     return;
   }
 
-  /* ملف نصي */
   if(attachedText){
     const text=attachedText;attachedText=null;attachImg.style.display='';attachPreview.classList.add('hidden');
     addUser(q||'لخّص الملف');q=(q||'لخّص هذا النص')+'\n\n'+text;
   }
 
-  /* OCR */
   if(/اقرأ النص|استخرج النص|ocr|اقرا النص/i.test(q)){
     addUser(q);const{content:bc}=addBot('اختر صورة...',true);
     const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
@@ -521,7 +467,6 @@ async function send(q){
     inp.click();return;
   }
 
-  /* توليد صورة */
   const im=q.match(/^(ارسم|اصنع|ولد|انشئ|أرسم|صور لي|ارسم لي|تخيل)\s*(.+)/i);
   if(im){
     addUser(q);const clean=im[2].trim();
@@ -536,7 +481,6 @@ async function send(q){
     return;
   }
 
-  /* ترجمة */
   const tr=q.match(/^(?:ترجم|ترجمي)\s+(.+)/);
   if(tr){
     addUser(q);const{content:bc}=addBot('...',true);
@@ -545,7 +489,6 @@ async function send(q){
     busy=false;sendBtn.disabled=false;return;
   }
 
-  /* محادثة نصية: Gemini أولاً، ثم Groq كخطة بديلة */
   addUser(q);
   const{content:bc,el:be}=addBot('▍',true);bc.classList.add('typing');
   let full='';
@@ -555,7 +498,6 @@ async function send(q){
         if(current===session){bc.textContent=chunk;chat.scrollTop=chat.scrollHeight}
       });
     }catch(eGem){
-      // خطة بديلة: Groq
       const sys=`أنت مساعد ذكي عملي وواضح. أجب بنفس لغة المستخدم بإيجاز ودقة.${memoryContext()} استخدم Markdown.`;
       const r=await callGroq({model:TEXT_MODEL,messages:[{role:'system',content:sys},...history.slice(-10),{role:'user',content:q}],temperature:.7,max_tokens:1500,stream:true},true);
       const reader=r.body.getReader(),dec=new TextDecoder();let buf='';
@@ -580,7 +522,6 @@ async function send(q){
   finally{busy=false;sendBtn.disabled=false}
 }
 
-/* ====== التنقل والأزرار ====== */
 $('clearBtn').onclick=()=>{session++;history=[];chat.innerHTML='';welcomeScreen.classList.remove('hidden');chatScreen.classList.add('hidden');saveConversations();stopAllAudio()};
 form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
 all('.chip').forEach(c=>c.onclick=()=>send(c.dataset.q));
@@ -597,7 +538,6 @@ if(SR){
 $('menuBtn').onclick=()=>drawer.classList.remove('hidden');
 drawer.onclick=e=>{if(e.target===drawer)drawer.classList.add('hidden')};
 
-/* ====== زر مفتاح Gemini ====== */
 $('geminiKeyBtn').onclick=()=>{
   const current=localStorage.getItem('zaeem_gemini_key')||geminiKey||'';
   const v=prompt('أدخل مفتاح Gemini API الجديد (يبدأ بـ AIza أو AQ):',current);
