@@ -401,7 +401,7 @@ async function analyzeImage(imgDataUrl,q,sys){
   throw new Error('تعذر تحليل الصورة: '+last);
 }
 
-/* زر المعرض: يفتح الصور */
+/* زر المعرض */
 $('galleryBtn').onclick=()=>{
   const g=document.createElement('input');
   g.type='file';g.accept='image/*';
@@ -414,9 +414,7 @@ $('galleryBtn').onclick=()=>{
   g.click();
 };
 
-/* زر الكاميرا: يلتقط صورة */
 $('cameraBtn').onclick=()=>cameraInput.click();
-
 $('fileBtn').onclick=()=>fileInput.click();
 
 cameraInput.onchange=e=>{
@@ -444,8 +442,15 @@ async function doOCR(imgData){
   const{data:{text}}=await Tesseract.recognize(imgData,'ara+eng',{logger:()=>{}});
   return text.trim();
 }
+
+/* توليد الصور مع ترجمة تلقائية للإنجليزية */
 async function makeImage(prompt){
-  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt+', realistic style, high quality')}?width=768&height=768&nologo=true&model=flux`;
+  let enPrompt=prompt;
+  try{
+    const tr=await translateText(prompt,'en');
+    if(tr&&tr.length>2)enPrompt=tr;
+  }catch{}
+  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(enPrompt+', realistic style, high quality')}?width=768&height=768&nologo=true&model=flux`;
   const img=new Image();img.crossOrigin='anonymous';
   await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;setTimeout(rej,30000)});
   return url;
