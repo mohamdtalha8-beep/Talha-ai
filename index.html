@@ -46,9 +46,10 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .msg.bot .content blockquote{border-inline-start:2px solid var(--stroke);margin:.5em 0;padding-inline-start:12px;color:var(--muted)}
 .msg.bot .content a{color:#fff;text-decoration:underline}
 .msg.bot .content img{width:100%;max-width:480px;border-radius:14px;margin-top:8px;display:block;border:1px solid var(--stroke)}
-.msg-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.msg-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
 .msg-actions button{background:transparent;border:1px solid transparent;color:var(--muted);font-size:12px;padding:4px 9px;border-radius:999px}
 .msg-actions button:hover{background:var(--glass);border-color:var(--stroke);color:var(--text)}
+.engine-tag{font-size:11px;color:var(--muted);padding:2px 8px;border-radius:999px;border:1px solid var(--stroke);background:var(--glass)}
 .typing::after{content:'▍';animation:blink 1s steps(2) infinite;margin-inline-start:3px}
 @keyframes blink{50%{opacity:0}}
 .input-dock{padding:8px 16px 16px;background:linear-gradient(to top,#000 68%,transparent)}
@@ -147,6 +148,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
   <div class="drawer-box">
     <h3>القائمة</h3>
     <div class="drawer-row" id="geminiKeyBtn"><div class="em">🔑</div>مفتاح Gemini API</div>
+    <div class="drawer-row" id="workerUrlBtn"><div class="em">☁️</div>رابط Worker (اختياري)</div>
     <div class="drawer-row" id="privateBtn"><div class="em">🔒</div>وضع المحادثة الخاصة</div>
     <div class="drawer-row" id="ttsBtn"><div class="em">🔊</div>الصوت: <span id="ttsLabel">المتصفح</span></div>
     <div class="drawer-row" id="clearMemRow"><div class="em">🗑️</div>مسح الذاكرة</div>
@@ -159,10 +161,12 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const GROQ_KEY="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";
-let geminiKey=localStorage.getItem('zaeem_gemini_key')||"AQ.Ab8RN6L2Z2eHM-vnYaH9FNHERI8sL6QIvC4TWdNetmk7MOtsgw";
-const VISION_MODELS=["meta-llama/llama-4-scout-17b-16e-instruct","meta-llama/llama-4-maverick-17b-128e-instruct","qwen/qwen2.5-vl-72b-instruct"];
-const TEXT_MODEL="openai/gpt-oss-120b";
+const GROQ_KEY=localStorage.getItem('zaeem_groq_key')||'';
+let geminiKey=localStorage.getItem('zaeem_gemini_key')||'';
+let workerUrl=localStorage.getItem('zaeem_worker_url')||'';
+const GEMINI_MODELS=['gemini-2.5-flash','gemini-2.0-flash'];
+const VISION_MODELS=['meta-llama/llama-4-scout-17b-16e-instruct','meta-llama/llama-4-maverick-17b-128e-instruct','qwen/qwen2.5-vl-72b-instruct'];
+const TEXT_MODEL='openai/gpt-oss-120b';
 
 const $=id=>document.getElementById(id),all=s=>document.querySelectorAll(s);
 const welcomeScreen=$('welcomeScreen'),chatScreen=$('chatScreen'),chat=$('chat');
@@ -177,6 +181,10 @@ let ttsEngine=localStorage.getItem('zaeem_tts')||'browser';
 let lockPin=localStorage.getItem('zaeem_pin')||'';
 const TTS_ENGINES={browser:'المتصفح',edge:'بشري'};
 $('ttsLabel').textContent=TTS_ENGINES[ttsEngine]||ttsEngine;
+
+function getSystemPrompt(){
+  return `أنت زعيم AI، مساعد ذكي مطوّر ضمن مشروع زعيم AI. أجب بنفس لغة المستخدم بوضوح وإيجاز. لا تقل إنك من OpenAI.${memoryContext()} استخدم Markdown.`;
+}
 
 /* القفل */
 let pinBuffer='';
@@ -270,59 +278,68 @@ function addBot(text,stream=false){
   el.appendChild(c);chat.appendChild(el);chat.scrollTop=chat.scrollHeight;
   return{el,content:c};
 }
-function addActions(el,text){
+function addActions(el,text,engineName=''){
   const a=document.createElement('div');a.className='msg-actions';
   const cp=document.createElement('button');cp.textContent='نسخ';
   cp.onclick=()=>{navigator.clipboard?.writeText(text);cp.textContent='تم';setTimeout(()=>cp.textContent='نسخ',1400)};
   const sp=document.createElement('button');sp.textContent='استمع';sp.onclick=()=>speak(text);
-  a.append(cp,sp);el.appendChild(a);
+  a.append(cp,sp);
+  if(engineName){const tag=document.createElement('span');tag.className='engine-tag';tag.textContent=engineName;a.appendChild(tag)}
+  el.appendChild(a);
 }
 
 /* Groq */
 async function callGroq(body,stream=false){
+  if(!GROQ_KEY)throw new Error('مفتاح Groq غير مضبوط.');
   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
     method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},body:JSON.stringify(body)
   });
-  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e?.error?.message||'خطأ')}
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e?.error?.message||'خطأ Groq')}
   return stream?r:r.json();
 }
 
-/* ====== Gemini (النسخة البسيطة اللي أرسلتها) ====== */
-async function streamGemini(q, onChunk) {
-  const key = (geminiKey || localStorage.getItem("zaeem_gemini_key") || "").trim();
-  if (!key) throw new Error("أدخل مفتاح Gemini من القائمة أولاً.");
-
-  const contents = [
-    ...history.slice(-8).map(m => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: m.content }]
-    })),
-    { role: "user", parts: [{ text: q }] }
+/* Gemini (يدعم Worker الآمن أو المفتاح المباشر) */
+async function streamGemini(q,onChunk){
+  const contents=[
+    ...history.slice(-8).map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),
+    {role:'user',parts:[{text:q}]}
   ];
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents,
-      generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
-    })
-  });
-
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    throw new Error(data?.error?.message || `HTTP ${r.status}`);
+  if(workerUrl){
+    const r=await fetch(workerUrl.trim(),{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt:q,history:history.slice(-8),system:getSystemPrompt(),model:GEMINI_MODELS[0]})
+    });
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(data?.error?.message||data?.error||`Worker HTTP ${r.status}`);
+    const text=(data.text||data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'').trim();
+    if(!text)throw new Error('لم يرجّع Worker نصاً.');
+    onChunk(text);
+    return text;
   }
 
-  const text = (data.candidates?.[0]?.content?.parts || [])
-    .map(p => p.text || "")
-    .join("")
-    .trim();
+  const key=(geminiKey||localStorage.getItem('zaeem_gemini_key')||'').trim();
+  if(!key)throw new Error('أدخل مفتاح Gemini أو رابط Worker من القائمة.');
 
-  if (!text) throw new Error("لم يرجّع Gemini نصاً.");
-  onChunk(text);
-  return text;
+  let lastErr='';
+  for(const model of GEMINI_MODELS){
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+    const r=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        system_instruction:{parts:[{text:getSystemPrompt()}]},
+        contents,
+        generationConfig:{temperature:.7,maxOutputTokens:1200}
+      })
+    });
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok){lastErr=data?.error?.message||`HTTP ${r.status}`;continue}
+    const text=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+    if(text){onChunk(text);return text}
+  }
+  throw new Error(lastErr||'تعذر الاتصال بـ Gemini.');
 }
 
 /* ضغط الصور */
@@ -342,32 +359,27 @@ function compressImage(dataUrl,max=1024){
 /* تحليل الصورة */
 async function analyzeImage(imgDataUrl,q,sys){
   let last='';
+  if(geminiKey){
+    try{
+      const base64=imgDataUrl.split(',')[1],mime=(imgDataUrl.match(/data:(.*?);/)||[])[1]||'image/jpeg';
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:q},{inline_data:{mime_type:mime,data:base64}}]}],generationConfig:{temperature:.7,maxOutputTokens:1500}})
+      });
+      if(r.ok){const j=await r.json();const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(t)return t}
+      else{const e=await r.json().catch(()=>({}));last+='Gemini: '+(e?.error?.message||r.status)}
+    }catch(e){last+='Gemini: '+e.message}
+  }
   for(const model of VISION_MODELS){
     try{
       const j=await callGroq({model,messages:[{role:'system',content:sys},{role:'user',content:[{type:'text',text:q},{type:'image_url',image_url:{url:imgDataUrl}}]}],temperature:.7,max_tokens:1500});
       const t=j.choices?.[0]?.message?.content||'';if(t.trim())return t;
-    }catch(e){last='Groq: '+e.message}
+    }catch(e){last=(last?last+' | ':'')+'Groq: '+e.message}
   }
-  try{
-    const base64=imgDataUrl.split(',')[1],mime=(imgDataUrl.match(/data:(.*?);/)||[])[1]||'image/jpeg';
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:q},{inline_data:{mime_type:mime,data:base64}}]}],generationConfig:{temperature:.7,maxOutputTokens:1500}})
-    });
-    if(r.ok){const j=await r.json();const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(t)return t}
-    else{const e=await r.json().catch(()=>({}));last+=' | Gemini: '+(e?.error?.message||r.status)}
-  }catch(e){last+=' | Gemini: '+e.message}
-  try{
-    const r=await fetch('https://text.pollinations.ai/openai',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({model:'openai',messages:[{role:'system',content:sys},{role:'user',content:[{type:'text',text:q},{type:'image_url',image_url:{url:imgDataUrl}}]}],max_tokens:1500})
-    });
-    if(r.ok){const j=await r.json();const t=j.choices?.[0]?.message?.content||'';if(t.trim())return t}
-  }catch(e){last+=' | Pollinations: '+e.message}
   throw new Error('تعذر تحليل الصورة. '+last);
 }
 
-/* المعرض */
+/* المعرض والكاميرا والملف */
 $('galleryBtn').onclick=()=>galleryInput.click();
 galleryInput.onchange=e=>{
   const f=e.target.files[0];if(!f)return;
@@ -375,8 +387,6 @@ galleryInput.onchange=e=>{
   r.onload=ev=>{attachedImage=ev.target.result;attachImg.style.display='';attachImg.src=ev.target.result;$('attachText').textContent=f.name||'صورة';attachPreview.classList.remove('hidden');input.focus()};
   r.readAsDataURL(f);
 };
-
-/* الكاميرا */
 $('cameraBtn').onclick=()=>cameraInput.click();
 cameraInput.onchange=e=>{
   const f=e.target.files[0];if(!f)return;
@@ -384,15 +394,12 @@ cameraInput.onchange=e=>{
   r.onload=ev=>{attachedImage=ev.target.result;attachImg.style.display='';attachImg.src=ev.target.result;$('attachText').textContent=f.name||'صورة';attachPreview.classList.remove('hidden');input.focus()};
   r.readAsDataURL(f);
 };
-
-/* الملف */
 $('fileBtn').onclick=()=>fileInput.click();
 fileInput.onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   const text=await f.text();attachedText=text.slice(0,8000);
   attachImg.style.display='none';$('attachText').textContent=f.name;attachPreview.classList.remove('hidden');
 };
-
 removeAttach.onclick=()=>{attachedImage=null;attachedText=null;attachImg.style.display='';attachPreview.classList.add('hidden')};
 
 async function translateText(t,to='ar'){
@@ -405,21 +412,7 @@ async function doOCR(imgData){
 }
 async function makeImage(prompt){
   let enPrompt=prompt;
-  try{
-    const tr=await callGroq({
-      model:TEXT_MODEL,
-      messages:[
-        {role:'system',content:'You are a translator for image generation prompts. Translate the Arabic image description to English accurately, keeping all visual details. Return ONLY the English prompt, nothing else.'},
-        {role:'user',content:prompt}
-      ],
-      temperature:0.3,max_tokens:200
-    });
-    const t=(tr.choices?.[0]?.message?.content||'').trim();
-    if(t&&t.length>2&&/^[a-zA-Z]/.test(t))enPrompt=t;
-  }catch{}
-  if(enPrompt===prompt){
-    try{const tr=await translateText(prompt,'en');if(tr&&tr.length>2&&/^[a-zA-Z]/.test(tr))enPrompt=tr}catch{}
-  }
+  try{const tr=await translateText(prompt,'en');if(tr&&tr.length>2&&/^[a-zA-Z]/.test(tr))enPrompt=tr}catch{}
   const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(enPrompt+', realistic style, high quality, detailed')}?width=768&height=768&nologo=true&model=flux`;
   const img=new Image();img.crossOrigin='anonymous';
   await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;setTimeout(rej,30000)});
@@ -437,9 +430,9 @@ async function send(q){
     const{content:bc,el:be}=addBot('...',true);bc.classList.add('typing');
     try{
       const img=await compressImage(raw,1024);
-      const res=await analyzeImage(img,q||'صف هذه الصورة وحل أي سؤال فيها',`أنت مساعد ذكي. أجب بالعربية بوضوح.${memoryContext()}`);
+      const res=await analyzeImage(img,q||'صف هذه الصورة وحل أي سؤال فيها',getSystemPrompt());
       if(current!==session)return;
-      bc.classList.remove('typing');bc.innerHTML=mdToHtml(res);addActions(be,res);
+      bc.classList.remove('typing');bc.innerHTML=mdToHtml(res);addActions(be,res,'Vision');
       history.push({role:'user',content:q||'حلل الصورة'},{role:'assistant',content:res});saveConversations();
       if(voiceOn)speak(res);
     }catch(e){if(current===session){bc.classList.remove('typing');bc.textContent='تنبيه: '+e.message}}
@@ -492,14 +485,16 @@ async function send(q){
   addUser(q);
   const{content:bc,el:be}=addBot('▍',true);bc.classList.add('typing');
   let full='';
+  let usedEngine='Gemini';
   try{
     try{
       full=await streamGemini(q,chunk=>{
         if(current===session){bc.textContent=chunk;chat.scrollTop=chat.scrollHeight}
       });
     }catch(eGem){
-      const sys=`أنت مساعد ذكي عملي وواضح. أجب بنفس لغة المستخدم بإيجاز ودقة.${memoryContext()} استخدم Markdown.`;
-      const r=await callGroq({model:TEXT_MODEL,messages:[{role:'system',content:sys},...history.slice(-10),{role:'user',content:q}],temperature:.7,max_tokens:1500,stream:true},true);
+      if(!GROQ_KEY)throw eGem;
+      usedEngine='Groq (احتياطي)';
+      const r=await callGroq({model:TEXT_MODEL,messages:[{role:'system',content:getSystemPrompt()},...history.slice(-10),{role:'user',content:q}],temperature:.7,max_tokens:1500,stream:true},true);
       const reader=r.body.getReader(),dec=new TextDecoder();let buf='';
       while(true){
         const{done,value}=await reader.read();if(done)break;
@@ -514,7 +509,7 @@ async function send(q){
     if(current!==session)return;
     if(!full)be.remove();
     else{
-      bc.classList.remove('typing');bc.innerHTML=mdToHtml(full);addActions(be,full);
+      bc.classList.remove('typing');bc.innerHTML=mdToHtml(full);addActions(be,full,usedEngine);
       history.push({role:'user',content:q},{role:'assistant',content:full});saveConversations();
       if(voiceOn)speak(full);
     }
@@ -540,12 +535,13 @@ drawer.onclick=e=>{if(e.target===drawer)drawer.classList.add('hidden')};
 
 $('geminiKeyBtn').onclick=()=>{
   const current=localStorage.getItem('zaeem_gemini_key')||geminiKey||'';
-  const v=prompt('أدخل مفتاح Gemini API الجديد (يبدأ بـ AIza أو AQ):',current);
-  if(v!==null){
-    geminiKey=v.trim();
-    localStorage.setItem('zaeem_gemini_key',geminiKey);
-    drawer.classList.add('hidden');
-  }
+  const v=prompt('أدخل مفتاح Gemini API الجديد:',current);
+  if(v!==null){geminiKey=v.trim();localStorage.setItem('zaeem_gemini_key',geminiKey);drawer.classList.add('hidden')}
+};
+$('workerUrlBtn').onclick=()=>{
+  const current=localStorage.getItem('zaeem_worker_url')||workerUrl||'';
+  const v=prompt('أدخل رابط Cloudflare Worker (أو اتركه فارغاً):',current);
+  if(v!==null){workerUrl=v.trim();localStorage.setItem('zaeem_worker_url',workerUrl);drawer.classList.add('hidden')}
 };
 
 $('privateBtn').onclick=()=>{privateMode=!privateMode;drawer.classList.add('hidden')};
