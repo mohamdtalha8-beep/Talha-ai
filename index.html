@@ -239,6 +239,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
   </div>
 </div>
 
+<!-- مدخلات الملفات (حقيقية في HTML) -->
+<input type="file" id="galleryInput" accept="image/*" class="hidden">
 <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="fileInput" accept=".txt,.md,.pdf,.csv,.json,application/pdf,text/plain" class="hidden">
 
@@ -252,7 +254,7 @@ const TEXT_MODEL="openai/gpt-oss-120b";
 const $=id=>document.getElementById(id),all=s=>document.querySelectorAll(s);
 const welcomeScreen=$('welcomeScreen'),chatScreen=$('chatScreen'),chat=$('chat');
 const form=$('form'),input=$('prompt'),sendBtn=$('send'),mic=$('mic');
-const cameraInput=$('cameraInput'),fileInput=$('fileInput');
+const galleryInput=$('galleryInput'),cameraInput=$('cameraInput'),fileInput=$('fileInput');
 const attachPreview=$('attachPreview'),attachImg=$('attachImg'),removeAttach=$('removeAttach');
 const pinScreen=$('pinScreen'),pinDots=$('pinDots'),pinPad=$('pinPad'),drawer=$('drawer');
 
@@ -385,72 +387,99 @@ function compressImage(dataUrl,max=1024){
     img.onerror=()=>res(dataUrl);img.src=dataUrl;
   });
 }
+
 async function analyzeImage(imgDataUrl,q,sys){
   let last='';
   for(const model of VISION_MODELS){
     try{
       const j=await callGroq({model,messages:[{role:'system',content:sys},{role:'user',content:[{type:'text',text:q},{type:'image_url',image_url:{url:imgDataUrl}}]}],temperature:.7,max_tokens:1500});
       const t=j.choices?.[0]?.message?.content||'';if(t.trim())return t;
-    }catch(e){last=e.message}
+    }catch(e){last='Groq: '+e.message}
   }
   try{
     const base64=imgDataUrl.split(',')[1],mime=(imgDataUrl.match(/data:(.*?);/)||[])[1]||'image/jpeg';
     const j=await callGemini('gemini-2.0-flash',{system_instruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:q},{inline_data:{mime_type:mime,data:base64}}]}],generationConfig:{temperature:.7,maxOutputTokens:1500}});
-    return(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
-  }catch(e){last='Gemini: '+e.message}
-  throw new Error('تعذر تحليل الصورة: '+last);
+    const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+    if(t)return t;
+  }catch(e){last+=' | Gemini: '+e.message}
+  try{
+    const r=await fetch('https://text.pollinations.ai/openai',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'openai',messages:[{role:'system',content:sys},{role:'user',content:[{type:'text',text:q},{type:'image_url',image_url:{url:imgDataUrl}}]}],max_tokens:1500})
+    });
+    if(r.ok){const j=await r.json();const t=j.choices?.[0]?.message?.content||'';if(t.trim())return t}
+  }catch(e){last+=' | Pollinations: '+e.message}
+  throw new Error('تعذر تحليل الصورة. '+last);
 }
 
-/* زر المعرض */
-$('galleryBtn').onclick=()=>{
-  const g=document.createElement('input');
-  g.type='file';g.accept='image/*';
-  g.onchange=e=>{
-    const f=e.target.files[0];if(!f)return;
-    const r=new FileReader();
-    r.onload=ev=>{attachedImage=ev.target.result;attachImg.src=ev.target.result;$('attachText').textContent=f.name;attachPreview.classList.remove('hidden')};
-    r.readAsDataURL(f);
-  };
-  g.click();
-};
-
-$('cameraBtn').onclick=()=>cameraInput.click();
-$('fileBtn').onclick=()=>fileInput.click();
-
-cameraInput.onchange=e=>{
+/* ====== زر المعرض (مُصلح) ====== */
+$('galleryBtn').onclick=()=>galleryInput.click();
+galleryInput.onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=ev=>{attachedImage=ev.target.result;attachImg.src=ev.target.result;$('attachText').textContent=f.name;attachPreview.classList.remove('hidden')};
+  r.onload=ev=>{
+    attachedImage=ev.target.result;
+    attachImg.style.display='';
+    attachImg.src=ev.target.result;
+    $('attachText').textContent=f.name||'صورة';
+    attachPreview.classList.remove('hidden');
+    input.focus();
+  };
   r.readAsDataURL(f);
 };
 
+/* ====== زر الكاميرا ====== */
+$('cameraBtn').onclick=()=>cameraInput.click();
+cameraInput.onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    attachedImage=ev.target.result;
+    attachImg.style.display='';
+    attachImg.src=ev.target.result;
+    $('attachText').textContent=f.name||'صورة';
+    attachPreview.classList.remove('hidden');
+    input.focus();
+  };
+  r.readAsDataURL(f);
+};
+
+/* ====== زر الملف ====== */
+$('fileBtn').onclick=()=>fileInput.click();
 fileInput.onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   const text=await f.text();attachedText=text.slice(0,8000);
   attachImg.style.display='none';$('attachText').textContent=f.name;attachPreview.classList.remove('hidden');
 };
+
 removeAttach.onclick=()=>{attachedImage=null;attachedText=null;attachImg.style.display='';attachPreview.classList.add('hidden')};
 
 async function translateText(t,to='ar'){
-  try{
-    const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${to==='ar'?'en|ar':'ar|en'}`);
-    return(await r.json()).responseData?.translatedText||null;
-  }catch{return null}
+  try{const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${to==='ar'?'en|ar':'ar|en'}`);return(await r.json()).responseData?.translatedText||null}catch{return null}
 }
 async function doOCR(imgData){
   if(!window.Tesseract)throw new Error('OCR غير محمّل');
   const{data:{text}}=await Tesseract.recognize(imgData,'ara+eng',{logger:()=>{}});
   return text.trim();
 }
-
-/* توليد الصور مع ترجمة تلقائية للإنجليزية */
 async function makeImage(prompt){
   let enPrompt=prompt;
   try{
-    const tr=await translateText(prompt,'en');
-    if(tr&&tr.length>2)enPrompt=tr;
+    const tr=await callGroq({
+      model:TEXT_MODEL,
+      messages:[
+        {role:'system',content:'You are a translator for image generation prompts. Translate the Arabic image description to English accurately, keeping all visual details. Return ONLY the English prompt, nothing else.'},
+        {role:'user',content:prompt}
+      ],
+      temperature:0.3,max_tokens:200
+    });
+    const t=(tr.choices?.[0]?.message?.content||'').trim();
+    if(t&&t.length>2&&/^[a-zA-Z]/.test(t))enPrompt=t;
   }catch{}
-  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(enPrompt+', realistic style, high quality')}?width=768&height=768&nologo=true&model=flux`;
+  if(enPrompt===prompt){
+    try{const tr=await translateText(prompt,'en');if(tr&&tr.length>2&&/^[a-zA-Z]/.test(tr))enPrompt=tr}catch{}
+  }
+  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(enPrompt+', realistic style, high quality, detailed')}?width=768&height=768&nologo=true&model=flux`;
   const img=new Image();img.crossOrigin='anonymous';
   await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;setTimeout(rej,30000)});
   return url;
