@@ -108,6 +108,10 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .composer .round{width:40px;height:40px}
 .round.listening{background:#d92b4b;animation:pulse 1.1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 12px rgba(217,43,75,.25)}}
+.attach-preview{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:8px;border-radius:14px;border:1px solid var(--stroke);background:rgba(255,255,255,.06)}
+.attach-preview img{width:52px;height:52px;object-fit:cover;border-radius:10px}
+.attach-preview span{flex:1;font-size:12px;color:var(--muted)}
+.attach-preview button{background:none;border:0;color:#ff9db0;font-size:18px}
 button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -127,6 +131,7 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
   <symbol id="soundI" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></symbol>
   <symbol id="refreshI" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
   <symbol id="imgI" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="camI" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
 </svg>
 
 <!-- ================= شاشة الترحيب ================= -->
@@ -134,7 +139,7 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
   <div class="intro">
     <div class="logo-box glass"><svg><use href="#crown"/></svg></div>
     <h1>أهلاً، أنا<br>زعيم</h1>
-    <p>مساعدك الذكي العربي، جاهز للإجابة عن أسئلتك وتوليد الصور ومساعدتك في مهامك اليومية.</p>
+    <p>مساعدك الذكي العربي، جاهز للإجابة عن أسئلتك وتوليد الصور وتحليل الصور الملتقطة بالكاميرا.</p>
   </div>
   <div>
     <div class="terms"><span class="dot"></span><span>بالمتابعة أنت توافق على استخدام التطبيق لأغراض شخصية. هذا إصدار تجريبي.</span></div>
@@ -166,7 +171,7 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
   </div>
   <div class="grid2">
     <div class="card" id="cardImage"><svg><use href="#imgI"/></svg><div><h4>توليد صور</h4><p>ارسم لي أي فكرة بالذكاء الاصطناعي.</p></div></div>
-    <div class="card" id="cardVoice"><svg><use href="#micI"/></svg><div><h4>تحدث معي</h4><p>تكلم وأرد عليك بصوتي.</p></div></div>
+    <div class="card" id="cardCamera"><svg><use href="#camI"/></svg><div><h4>اسأل بالكاميرا</h4><p>صوّر أي شيء واسألني عنه.</p></div></div>
   </div>
   <div class="section-title"><span>آخر التفاعلات</span><button id="goChatRecent">فتح المحادثة</button></div>
   <button class="recent" data-q="ارسم لي قطة لابسة تاج ملكي بأسلوب فنّي"><i><svg><use href="#imgI"/></svg></i><span>ارسم لي قطة لابسة تاج ملكي</span>↖</button>
@@ -205,14 +210,26 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
     <button class="chip" data-mode="برمجة"><svg><use href="#codeI"/></svg>مبرمج</button>
     <button class="chip" data-mode="كتابة"><svg><use href="#penI"/></svg>كاتب</button>
   </div>
+
+  <!-- معاينة الصورة المرفقة -->
+  <div id="attachPreview" class="attach-preview hidden">
+    <img id="attachImg" alt="معاينة">
+    <span id="attachText">صورة مرفقة</span>
+    <button type="button" id="removeAttach" aria-label="إزالة الصورة">✕</button>
+  </div>
+
   <form id="form">
     <div class="composer">
-      <button type="button" class="round glass" id="plusBtn" aria-label="محادثة جديدة">＋</button>
+      <button type="button" class="round glass" id="cameraBtn" aria-label="الكاميرا"><svg><use href="#camI"/></svg></button>
       <input id="prompt" autocomplete="off" placeholder="اسألني أي شيء..." aria-label="اكتب سؤالك">
       <button type="submit" class="round glass" id="send" aria-label="إرسال">➤</button>
     </div>
     <button type="button" class="round" id="mic" aria-label="تحدث"><svg><use href="#micI"/></svg></button>
   </form>
+
+  <!-- مدخلات الكاميرا / المعرض المخفية -->
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
+  <input type="file" id="galleryInput" accept="image/*" class="hidden">
 </section>
 
 <script>
@@ -224,7 +241,11 @@ const all=s=>document.querySelectorAll(s);
 const welcome=$('welcome'),home=$('home'),chatScreen=$('chatScreen');
 const chat=$('chat'),form=$('form'),input=$('prompt'),sendBtn=$('send'),mic=$('mic');
 const chatHero=$('chatHero'),quickBtns=$('quickBtns'),voiceBtn=$('voiceBtn');
+const cameraBtn=$('cameraBtn'),cameraInput=$('cameraInput'),galleryInput=$('galleryInput');
+const attachPreview=$('attachPreview'),attachImg=$('attachImg'),removeAttach=$('removeAttach');
+
 let history=[],mode='مساعد',voiceOn=false,busy=false,session=0;
+let attachedImage=null; // {dataUrl, mime}
 
 /* ====== حفظ المحادثة ====== */
 function saveHistory(){try{localStorage.setItem('zaeem_history',JSON.stringify(history))}catch{}}
@@ -293,11 +314,20 @@ function mdToHtml(md){
 
 /* ====== عناصر الرسائل ====== */
 function hideHero(){chatHero.style.display='none';quickBtns.style.display='none'}
-function addUser(text){
+function addUser(text,imgUrl){
   hideHero();
   const el=document.createElement('div');
   el.className='msg user';
-  el.textContent=text;
+  if(imgUrl){
+    const img=document.createElement('img');
+    img.src=imgUrl;
+    img.alt='صورة المستخدم';
+    img.style.maxHeight='260px';img.style.objectFit='cover';
+    el.appendChild(img);
+  }
+  const p=document.createElement('div');
+  p.textContent=text;
+  el.appendChild(p);
   chat.appendChild(el);
   chat.scrollTop=chat.scrollHeight;
 }
@@ -335,6 +365,35 @@ function timeInfo(){
   return {time,date};
 }
 
+/* ====== الكاميرا ====== */
+cameraBtn.onclick=()=>{
+  // نعرض خيار: التقاط أو اختيار من المعرض
+  const choice=confirm('اضغط OK لالتقاط صورة بالكاميرا، أو Cancel لاختيار صورة من المعرض.');
+  if(choice){cameraInput.click()}else{galleryInput.click()}
+};
+
+function handleImageFile(file){
+  if(!file)return;
+  if(!file.type.startsWith('image/')){alert('الرجاء اختيار صورة');return}
+  if(file.size>4*1024*1024){alert('حجم الصورة كبير. اختر صورة أصغر من 4 ميجا.');return}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    attachedImage={dataUrl:e.target.result,mime:file.type};
+    attachImg.src=e.target.result;
+    attachPreview.classList.remove('hidden');
+    input.placeholder='اكتب سؤالك عن الصورة...';
+    input.focus();
+  };
+  reader.readAsDataURL(file);
+}
+cameraInput.onchange=e=>handleImageFile(e.target.files[0]);
+galleryInput.onchange=e=>handleImageFile(e.target.files[0]);
+removeAttach.onclick=()=>{
+  attachedImage=null;
+  attachPreview.classList.add('hidden');
+  input.placeholder='اسألني أي شيء...';
+};
+
 /* ====== توليد الصور (Pollinations) ====== */
 async function makeImage(cleanPrompt){
   const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=768&height=768&nologo=true&model=flux`;
@@ -352,13 +411,116 @@ async function makeImage(cleanPrompt){
 /* ====== الإرسال ====== */
 async function send(q){
   q=(q||'').trim();
-  if(!q||busy)return;
+  if(!q&&!attachedImage)return;
+  if(busy)return;
   busy=true;
   const current=session;
   input.value='';
   sendBtn.disabled=true;
 
-  // فحص طلب صورة
+  // هل فيه صورة مرفقة؟ -> نستخدم موديل الرؤية
+  if(attachedImage){
+    const imgData=attachedImage;
+    attachedImage=null;
+    attachPreview.classList.add('hidden');
+    input.placeholder='اسألني أي شيء...';
+
+    addUser(q||'حلل هذه الصورة',imgData.dataUrl);
+    const {content:botContent,el:botEl}=addBot('▍',true);
+    botContent.classList.add('typing');
+
+    let fullReply='';
+    try{
+      const {time,date}=timeInfo();
+      const sys=`أنت زعيم AI، مساعد عربي ذكي. حلل الصورة المرفقة بعناية وأجب عن سؤال المستخدم. الوضع: ${mode}. الوقت: ${time}، التاريخ: ${date}.`;
+      const content=[
+        {type:'text',text:q||'صف لي هذه الصورة بالتفصيل، وما أهم ما فيها؟'},
+        {type:'image_url',image_url:{url:imgData.dataUrl}}
+      ];
+      const response=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
+        body:JSON.stringify({
+          model:"meta-llama/llama-4-scout-17b-16e-instruct",
+          messages:[
+            {role:'system',content:sys},
+            {role:'user',content:content}
+          ],
+          temperature:0.7,
+          max_tokens:1200,
+          stream:true
+        })
+      });
+
+      if(!response.ok){
+        const err=await response.json().catch(()=>({}));
+        throw new Error(err?.error?.message||'تعذر تحليل الصورة.');
+      }
+
+      const reader=response.body.getReader();
+      const decoder=new TextDecoder();
+      let buffer='';
+      while(true){
+        const {done,value}=await reader.read();
+        if(done)break;
+        buffer+=decoder.decode(value,{stream:true});
+        const lines=buffer.split('\n');
+        buffer=lines.pop();
+        for(const line of lines){
+          const trimmed=line.trim();
+          if(!trimmed.startsWith('data:'))continue;
+          const dataStr=trimmed.slice(5).trim();
+          if(dataStr==='[DONE]')continue;
+          try{
+            const json=JSON.parse(dataStr);
+            const delta=json.choices?.[0]?.delta?.content||'';
+            if(delta){
+              fullReply+=delta;
+              if(current===session){
+                botContent.textContent=fullReply;
+                chat.scrollTop=chat.scrollHeight;
+              }
+            }
+          }catch{}
+        }
+      }
+
+      if(current!==session)return;
+
+      if(!fullReply){
+        botContent.classList.remove('typing');
+        botContent.textContent='لم أتمكن من تحليل الصورة.';
+      }else{
+        botContent.classList.remove('typing');
+        botContent.innerHTML=mdToHtml(fullReply);
+        const actions=document.createElement('div');
+        actions.className='msg-actions';
+        const copyBtn=document.createElement('button');
+        copyBtn.innerHTML='📋 نسخ';
+        copyBtn.onclick=()=>{navigator.clipboard?.writeText(fullReply);copyBtn.textContent='✓ تم النسخ';setTimeout(()=>copyBtn.innerHTML='📋 نسخ',1500)};
+        const speakBtn=document.createElement('button');
+        speakBtn.innerHTML='🔊 استمع';
+        speakBtn.onclick=()=>speak(fullReply);
+        actions.appendChild(copyBtn);actions.appendChild(speakBtn);
+        botEl.appendChild(actions);
+
+        history.push({role:'user',content:q||'حلل هذه الصورة'},{role:'assistant',content:fullReply});
+        saveHistory();
+        if(voiceOn&&!chatScreen.classList.contains('hidden'))speak(fullReply);
+      }
+    }catch(e){
+      if(current===session){
+        botContent.classList.remove('typing');
+        botContent.textContent='تنبيه: '+e.message;
+      }
+    }finally{
+      busy=false;
+      sendBtn.disabled=false;
+    }
+    return;
+  }
+
+  // ===== طلب صورة =====
   const imgMatch=q.match(/^(ارسم|اصنع|ولد|انشئ|أرسم|اصنع لي|ولد لي|صور لي|ارسم لي|تخيل|تخيّل)\s*(.+)/i);
   if(imgMatch){
     addUser(q);
@@ -390,7 +552,7 @@ async function send(q){
     return;
   }
 
-  // محادثة نصية عادية
+  // ===== محادثة نصية عادية =====
   addUser(q);
   const {content:botContent,el:botEl}=addBot('▍',true);
   botContent.classList.add('typing');
@@ -488,7 +650,7 @@ $('startBtn').onclick=()=>show(home);
 $('goChatTop').onclick=()=>show(chatScreen);
 $('cardChat').onclick=()=>show(chatScreen);
 $('cardImage').onclick=()=>{show(chatScreen);input.value='ارسم لي ';input.focus()};
-$('cardVoice').onclick=()=>{show(chatScreen);mic.click()};
+$('cardCamera').onclick=()=>{show(chatScreen);setTimeout(()=>cameraBtn.click(),200)};
 $('goChatRecent').onclick=()=>show(chatScreen);
 $('backBtn').onclick=()=>show(home);
 all('.recent').forEach(b=>b.onclick=()=>{show(chatScreen);send(b.dataset.q)});
@@ -510,13 +672,16 @@ all('#quickBtns button').forEach(b=>b.onclick=()=>{
   if(txt==='ارسم صورة'){input.value='ارسم لي ';input.focus();return}
   send(txt);
 });
-$('clearBtn').onclick=$('plusBtn').onclick=()=>{
+$('clearBtn').onclick=()=>{
   session++;history=[];
   saveHistory();
   if(synth)synth.cancel();
+  attachedImage=null;
+  attachPreview.classList.add('hidden');
   all('.msg').forEach(m=>m.remove());
   chatHero.style.display='';
   quickBtns.style.display='';
+  input.placeholder='اسألني أي شيء...';
 };
 
 /* ====== التعرف الصوتي ====== */
