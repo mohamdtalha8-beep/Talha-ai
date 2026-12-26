@@ -1,1 +1,53 @@
-
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#170b10"><meta name="description" content="زعيم AI — مساعدك الذكي">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg">
+<title>زعيم AI</title>
+<style>
+:root{--bg:#10090d;--panel:#1b1016;--wine:#7c203b;--red:#b83b57;--gold:#e8c477;--muted:#b9aab0;--line:#49303b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#552033 0,#1a0d14 42%,var(--bg) 78%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px calc(22px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 16px}.brand{display:flex;gap:12px;align-items:center}.crown{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#44202c,#1b1016);border:1px solid #805044;display:grid;place-items:center;font-size:26px}
+h1{font-size:22px;margin:0;color:var(--gold)}.sub{font-size:12px;color:var(--muted);margin-top:4px}.status{font-size:11px;color:#d7c7cc;border:1px solid var(--line);border-radius:30px;padding:8px 11px}
+.hero{text-align:center;padding:20px 8px 22px}.orb{width:110px;height:110px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;font-size:48px;background:radial-gradient(circle at 35% 28%,#9d435b,#4a192d 48%,#160c12 75%);border:1px solid #a85b68;box-shadow:0 0 0 9px #6c27351c,0 0 50px #a42c4b40}
+.hero h2{font-size:24px;margin:0 0 8px}.hero p{color:var(--muted);font-size:14px;line-height:1.8;margin:0 auto;max-width:470px}
+.panel{background:linear-gradient(145deg,#21131b,#170e14);border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 14px 35px #0003}.panel-title{font-size:14px;color:var(--gold);margin:0 0 12px}
+.chat{height:260px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px}.msg{max-width:90%;padding:11px 13px;border-radius:15px;font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#2a1922;border:1px solid #50303e;border-top-right-radius:5px}.user{align-self:flex-end;background:#70223b;border:1px solid #a44760;border-top-left-radius:5px}
+.composer{display:flex;gap:8px;margin-top:12px}.composer input{min-width:0;flex:1;background:#100b0f;border:1px solid var(--line);border-radius:14px;color:white;padding:14px;font-size:15px;outline:none}.composer input:focus{border-color:var(--gold)}
+button,.tool{border:0;color:#fff;background:linear-gradient(135deg,#9b304e,#681c36);border-radius:14px;padding:12px 15px;font-size:14px;font-weight:650;cursor:pointer}.send{min-width:54px}.microw{text-align:center;margin:15px 0 5px}.mic{width:68px;height:68px;border-radius:50%;font-size:25px;background:linear-gradient(145deg,#b34360,#641b35)}.mic.listening{animation:pulse 1.2s infinite;background:#b12b43}@keyframes pulse{50%{box-shadow:0 0 0 13px #bd355522,0 0 35px #bd355588}}
+.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:9px;line-height:1.7}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tool{display:flex;align-items:center;gap:10px;text-align:right;background:#21151c;border:1px solid var(--line);border-radius:15px;padding:13px;color:#fff;text-decoration:none;font-size:13px}.tool span:first-child{font-size:21px}.tool small{display:block;color:var(--muted);font-size:11px;margin-top:3px;font-weight:400}
+footer{text-align:center;color:#8f7d84;font-size:11px;padding:15px 5px}@media(min-width:600px){.tools{grid-template-columns:repeat(4,1fr)}.tool{display:block;text-align:center}.tool span:first-child{display:block;margin-bottom:8px}}
+</style></head>
+<body><div class="app">
+<header><div class="brand"><div class="crown">👑</div><div><h1>زعيم AI</h1><div class="sub">مساعدك الذكي الشخصي</div></div></div><div class="status">● الإصدار 2</div></header>
+<section class="hero"><div class="orb">👑</div><h2>أهلاً بك يا زعيم</h2><p>اسألني بالعربية كتابةً أو صوتاً. عند ربط الخادم الآمن سأجيبك بالذكاء الاصطناعي.</p></section>
+<section class="panel"><h3 class="panel-title">المحادثة الذكية</h3><div class="chat" id="chat" aria-live="polite"><div class="msg bot">مرحباً يا زعيم 👑\nأنا جاهز. اربط خادم الذكاء الاصطناعي باتباع خطوات README حتى أتمكن من الإجابة عن أسئلتك.</div></div>
+<form class="composer" id="form"><input id="prompt" autocomplete="off" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"><button class="send" id="send" type="submit">➤</button></form>
+<div class="microw"><button class="mic" id="mic" type="button" aria-label="تحدث">🎙️</button><div class="hint" id="micHint">اضغط للتحدث — اسمح بالميكروفون عند الطلب</div></div></section>
+<section class="panel"><h3 class="panel-title">اختصارات سريعة</h3><div class="tools">
+<a class="tool" href="https://www.google.com" target="_blank" rel="noopener"><span>🔎</span><span>بحث Google<small>فتح البحث</small></span></a>
+<a class="tool" href="https://www.youtube.com" target="_blank" rel="noopener"><span>▶️</span><span>يوتيوب<small>فتح الموقع</small></span></a>
+<a class="tool" href="https://web.whatsapp.com" target="_blank" rel="noopener"><span>💬</span><span>واتساب ويب<small>فتح واتساب ويب</small></span></a>
+<button class="tool" id="speakLast" type="button"><span>🔊</span><span>قراءة الرد<small>استمع لآخر رد</small></span></button></div></section>
+<footer>زعيم AI · نسخة تجريبية · لا يستطيع موقع ويب التحكم بكل تطبيقات iPhone أو تجاوز قيود iOS.</footer></div>
+<script>
+/* بعد نشر Cloudflare Worker ضع رابطه هنا كما هو، وينتهي عادةً بـ workers.dev */
+const AI_ENDPOINT = "ضع_رابط_Cloudflare_Worker_هنا";
+const chat=document.getElementById('chat'),form=document.getElementById('form'),input=document.getElementById('prompt'),sendBtn=document.getElementById('send');
+let lastReply='مرحباً بك في زعيم AI';
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;if(who==='bot')lastReply=text}
+async function send(q){if(!q.trim())return;add(q,'user');input.value='';sendBtn.disabled=true;sendBtn.textContent='…';
+ try{
+  if(AI_ENDPOINT==="ضع_رابط_Cloudflare_Worker_هنا") throw new Error('لم يتم ربط خادم الذكاء الاصطناعي بعد. أكمل خطوات الربط في README.');
+  const response=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'حدث خطأ في الاتصال.');
+  add(data.reply||'لم يصل رد من الخادم.','bot');
+ }catch(e){add('تنبيه: '+e.message,'bot')}finally{sendBtn.disabled=false;sendBtn.textContent='➤'}}
+form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+document.getElementById('speakLast').addEventListener('click',()=>{if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastReply);u.lang='ar-SA';speechSynthesis.speak(u)}else add('قراءة النص غير مدعومة في هذا المتصفح.','bot')});
+const mic=document.getElementById('mic'),hint=document.getElementById('micHint'),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){const rec=new SR();rec.lang='ar-SA';rec.interimResults=false;rec.maxAlternatives=1;mic.addEventListener('click',()=>{try{rec.start();mic.classList.add('listening');hint.textContent='أستمع إليك الآن...'}catch(e){hint.textContent='انتظر قليلاً ثم حاول مجدداً.'}});rec.onresult=e=>send(e.results[0][0].transcript);rec.onerror=()=>{hint.textContent='تعذر استخدام الميكروفون. تحقق من إذن Safari.';mic.classList.remove('listening')};rec.onend=()=>{mic.classList.remove('listening');hint.textContent='اضغط للتحدث — اسمح بالميكروفون عند الطلب'}}else{mic.disabled=true;hint.textContent='التعرف الصوتي غير مدعوم في هذا المتصفح.'}
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
