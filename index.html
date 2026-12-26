@@ -159,7 +159,6 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
   <symbol id="roleI" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
 </svg>
 
-<!-- ===== شاشة PIN ===== -->
 <div id="pinScreen" class="pin-screen hidden">
   <div class="logo-box glass"><svg><use href="#crown"/></svg></div>
   <h2 style="margin:0">أدخل رمز القفل</h2>
@@ -168,7 +167,6 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
   <p style="color:var(--muted);font-size:12px">القفل يحمي تطبيقك من العبث</p>
 </div>
 
-<!-- ===== شاشة الترحيب ===== -->
 <section class="screen" id="welcome">
   <div class="intro">
     <div class="logo-box glass"><svg><use href="#crown"/></svg></div>
@@ -181,7 +179,6 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
   </div>
 </section>
 
-<!-- ===== الرئيسية ===== -->
 <section class="screen hidden" id="home">
   <div class="top-row">
     <div class="profile">
@@ -227,7 +224,6 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
   <button class="recent" data-q="مواقيت الصلاة"><i><svg><use href="#mosqueI"/></svg></i><span>مواقيت الصلاة</span>↖</button>
 </section>
 
-<!-- ===== المحادثة ===== -->
 <section class="screen hidden" id="chatScreen">
   <div class="chat-head">
     <button class="icon-btn" id="backBtn" aria-label="رجوع">›</button>
@@ -295,7 +291,14 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
 <script>
 /* ====== الإعدادات ====== */
 const GROQ_KEY = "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";
-const VISION_MODEL = "qwen/qwen3.8-27b";
+const GEMINI_KEY = "AQ.Ab8RN6L2Z2eHM-vnYaH9FNHERI8sL6QIvC4TWdNetmk7MOtsgw";
+const VISION_MODELS = [
+  "meta-llama/llama-4-scout-17b-16e-instruct",
+  "meta-llama/llama-4-maverick-17b-128e-instruct",
+  "qwen/qwen2.5-vl-72b-instruct",
+  "llama-3.2-90b-vision-preview",
+  "llama-3.2-11b-vision-preview"
+];
 const TEXT_MODEL = "openai/gpt-oss-120b";
 
 const $=id=>document.getElementById(id);
@@ -310,7 +313,6 @@ const personaPill=$('personaPill');
 const overlay=$('overlay'),sheet=$('sheet');
 const privateBanner=$('privateBanner');
 
-/* ====== الحالة ====== */
 let history=[],mode='مساعد',voiceOn=true,busy=false,session=0;
 let attachedImage=null,attachedText=null;
 let memory={name:'',city:'',likes:''};
@@ -334,7 +336,6 @@ const IMG_STYLES={realistic:'واقعي فوتوغرافي',anime:'أنمي يا
 const THEME_MODES={dark:'ليلي',light:'نهاري'};
 const TTS_ENGINES={edge:'بشري احترافي',browser:'المتصفح'};
 
-/* ====== الثيم ====== */
 function applyTheme(){
   document.body.classList.toggle('light',theme==='light');
   $('themeBtn').querySelector('use').setAttribute('href',theme==='light'?'#bellI':'#moonI');
@@ -342,7 +343,6 @@ function applyTheme(){
 applyTheme();
 $('themeBtn').onclick=()=>{theme=theme==='light'?'dark':'light';localStorage.setItem('zaeem_theme',theme);applyTheme()};
 
-/* ====== القفل PIN ====== */
 let pinBuffer='';
 function showLock(){
   if(!lockPin)return;
@@ -351,30 +351,21 @@ function showLock(){
   const pad=$('pinPad');
   pad.innerHTML='';
   [1,2,3,4,5,6,7,8,9,'C',0,'⌫'].forEach(v=>{
-    const b=document.createElement('button');
-    b.className='glass';
-    b.textContent=v;
+    const b=document.createElement('button');b.className='glass';b.textContent=v;
     b.onclick=()=>{
       if(v==='C'){pinBuffer=''}
       else if(v==='⌫'){pinBuffer=pinBuffer.slice(0,-1)}
       else if(pinBuffer.length<4){pinBuffer+=v}
       renderDots();
       if(pinBuffer.length===4){
-        if(pinBuffer===lockPin){
-          $('pinScreen').classList.add('hidden');
-        }else{
-          pinBuffer='';renderDots();
-          $('pinDots').style.animation='shake .3s';
-          setTimeout(()=>$('pinDots').style.animation='',300);
-        }
+        if(pinBuffer===lockPin){$('pinScreen').classList.add('hidden')}
+        else{pinBuffer='';renderDots();$('pinDots').style.animation='shake .3s';setTimeout(()=>$('pinDots').style.animation='',300)}
       }
     };
     pad.appendChild(b);
   });
 }
-function renderDots(){
-  all('#pinDots span').forEach((d,i)=>d.classList.toggle('on',i<pinBuffer.length));
-}
+function renderDots(){all('#pinDots span').forEach((d,i)=>d.classList.toggle('on',i<pinBuffer.length))}
 $('lockBtn').onclick=()=>{
   if(lockPin){showLock()}
   else{
@@ -390,7 +381,6 @@ $('lockBtn').onclick=()=>{
 };
 if(lockPin)showLock();
 
-/* ====== الذاكرة ====== */
 function loadMemory(){try{memory=JSON.parse(localStorage.getItem('zaeem_memory')||'{}')}catch{}}
 function saveMemory(){try{localStorage.setItem('zaeem_memory',JSON.stringify(memory))}catch{}}
 function memoryContext(){
@@ -409,7 +399,6 @@ function extractMemory(q){
 loadMemory();
 if(memory.name)$('homeGreet').textContent='يا '+memory.name;
 
-/* ====== المحادثات ====== */
 function loadConversations(){
   try{conversations=JSON.parse(localStorage.getItem('zaeem_convs')||'[]')}catch{}
   if(!conversations.length){
@@ -449,7 +438,6 @@ function switchConversation(id){
   closeSheet();
 }
 
-/* ====== الصوت الاحترافي (Edge TTS + احتياطي المتصفح) ====== */
 const synth=window.speechSynthesis;
 async function speak(text){
   const clean=text.replace(/```[\s\S]*?```/g,' الكود مكتوب على الشاشة. ').replace(/[*#_`|>]/g,'');
@@ -465,7 +453,7 @@ async function speak(text){
         await new Promise(res=>audio.onended=res);
       }
       return;
-    }catch(e){/* fallback to browser */}
+    }catch(e){}
   }
   if(!synth)return;
   synth.cancel();
@@ -480,7 +468,6 @@ voiceBtn.onclick=()=>{
   if(!voiceOn){if(synth)synth.cancel();document.querySelectorAll('audio').forEach(a=>a.pause())}
 };
 
-/* ====== Markdown ====== */
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function mdToHtml(md){
   let html=escapeHtml(md);
@@ -505,7 +492,6 @@ function mdToHtml(md){
   return html;
 }
 
-/* ====== الرسائل ====== */
 function hideHero(){chatHero.style.display='none';quickBtns.style.display='none'}
 function addUser(text,imgUrl){
   hideHero();
@@ -533,10 +519,89 @@ function addBot(text,isStreaming=false){
   return {el,content};
 }
 
-/* ====== الوقت ====== */
 function timeInfo(){
   const d=new Date();
   return {time:d.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}),date:d.toLocaleDateString('ar-SA',{weekday:'long',year:'numeric',month:'long',day:'numeric'})};
+}
+
+/* ====== ضغط الصور (مهم للصور الكبيرة) ====== */
+async function compressImage(dataUrl,maxSize=1024){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.width,h=img.height;
+      if(w>maxSize||h>maxSize){
+        if(w>h){h=Math.round(h*maxSize/w);w=maxSize}
+        else{w=Math.round(w*maxSize/h);h=maxSize}
+      }
+      const canvas=document.createElement('canvas');
+      canvas.width=w;canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      res(canvas.toDataURL('image/jpeg',0.8));
+    };
+    img.onerror=()=>res(dataUrl);
+    img.src=dataUrl;
+  });
+}
+
+/* ====== تحليل الصور: Groq (متعدد الموديلات) + Gemini ====== */
+async function analyzeImage(imgDataUrl,question,sys){
+  // 1) جرّب Groq بموديلات الرؤية
+  let lastErr='';
+  for(const model of VISION_MODELS){
+    try{
+      const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
+        body:JSON.stringify({
+          model,
+          messages:[
+            {role:'system',content:sys},
+            {role:'user',content:[
+              {type:'text',text:question},
+              {type:'image_url',image_url:{url:imgDataUrl}}
+            ]}
+          ],
+          temperature:0.7,
+          max_tokens:1500
+        })
+      });
+      if(r.ok){
+        const j=await r.json();
+        const text=j.choices?.[0]?.message?.content||'';
+        if(text.trim()) return {text,source:'Groq ('+model+')'};
+      }else{
+        const e=await r.json().catch(()=>({}));
+        lastErr=e?.error?.message||('موديل '+model+' غير متاح');
+      }
+    }catch(err){lastErr=err.message}
+  }
+  // 2) جرّب Gemini كخطة بديلة
+  try{
+    const base64=imgDataUrl.split(',')[1];
+    const mime=(imgDataUrl.match(/data:(.*?);/)||[])[1]||'image/jpeg';
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        system_instruction:{parts:[{text:sys}]},
+        contents:[{role:'user',parts:[
+          {text:question},
+          {inline_data:{mime_type:mime,data:base64}}
+        ]}],
+        generationConfig:{temperature:0.7,maxOutputTokens:1500}
+      })
+    });
+    if(r.ok){
+      const j=await r.json();
+      const text=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+      if(text) return {text,source:'Gemini'};
+    }else{
+      const e=await r.json().catch(()=>({}));
+      lastErr='Gemini: '+(e?.error?.message||'فشل');
+    }
+  }catch(err){lastErr='Gemini: '+err.message}
+  throw new Error('تعذر تحليل الصورة: '+(lastErr||'حاول مرة أخرى'));
 }
 
 /* ====== الكاميرا والملفات ====== */
@@ -545,7 +610,7 @@ fileBtn.onclick=()=>fileInput.click();
 function handleImageFile(file){
   if(!file)return;
   if(!file.type.startsWith('image/')){alert('اختر صورة');return}
-  if(file.size>4*1024*1024){alert('الصورة أكبر من 4 ميجا');return}
+  if(file.size>6*1024*1024){alert('الصورة أكبر من 6 ميجا');return}
   const r=new FileReader();
   r.onload=e=>{attachedImage=e.target.result;attachImg.src=e.target.result;attachPreview.classList.remove('hidden');input.placeholder='اكتب سؤالك عن الصورة...';input.focus()};
   r.readAsDataURL(file);
@@ -586,7 +651,7 @@ async function getPrayerTimes(){
         const r=await fetch(`https://api.aladhan.com/v1/timings/${date}?latitude=${lat}&longitude=${lng}&method=4`);
         const j=await r.json();resolve(j.data.timings);
       }catch(e){reject(e)}
-    },err=>reject(err),{timeout:10000});
+    },err=>reject(err),{timeout:10000,enableHighAccuracy:true});
   });
 }
 
@@ -598,43 +663,32 @@ async function getWeather(){
       try{
         const {latitude:lat,longitude:lng}=pos.coords;
         const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`);
-        const j=await r.json();
-        const c=j.current;
+        const j=await r.json();const c=j.current;
         const codes={0:'صافي',1:'صافي جزئياً',2:'غائم جزئياً',3:'غائم',45:'ضباب',51:'رذاذ خفيف',61:'مطر خفيف',63:'مطر',65:'مطر غزير',71:'ثلج خفيف',95:'عاصفة رعدية'};
-        resolve({
-          temp:c.temperature_2m,
-          hum:c.relative_humidity_2m,
-          wind:c.wind_speed_10m,
-          desc:codes[c.weather_code]||'غير معروف'
-        });
+        resolve({temp:c.temperature_2m,hum:c.relative_humidity_2m,wind:c.wind_speed_10m,desc:codes[c.weather_code]||'غير معروف'});
       }catch(e){reject(e)}
     },err=>reject(err),{timeout:10000});
   });
 }
 
-/* ====== حاسبة ذكية + تحويل عملات ====== */
+/* ====== حاسبة ====== */
 async function smartCalc(q){
-  // تحويل عملات
   const cur=q.match(/(\d+(?:\.\d+)?)\s*(دولار|يورو|ريال|درهم|جنيه|ليرة|دينار|USD|EUR|SAR|AED|EGP)\s*(?:كم|إلى|الى|to)\s*(دولار|يورو|ريال|درهم|جنيه|ليرة|دينار|USD|EUR|SAR|AED|EGP)/i);
   if(cur){
     const map={'دولار':'USD','يورو':'EUR','ريال':'SAR','درهم':'AED','جنيه':'EGP','ليرة':'TRY','دينار':'KWD'};
-    const from=map[cur[2]]||cur[2].toUpperCase();
-    const to=map[cur[3]]||cur[3].toUpperCase();
+    const from=map[cur[2]]||cur[2].toUpperCase(),to=map[cur[3]]||cur[3].toUpperCase();
     try{
       const r=await fetch(`https://api.frankfurter.app/latest?amount=${cur[1]}&from=${from}&to=${to}`);
-      const j=await r.json();
-      const v=j.rates?.[to];
+      const j=await r.json();const v=j.rates?.[to];
       return v?`${cur[1]} ${cur[2]} = ${v.toFixed(2)} ${cur[3]}`:null;
     }catch{return null}
   }
-  // تحويل وحدات
   const unit=q.match(/(\d+(?:\.\d+)?)\s*(كم|كيلو|كيلومتر|متر|سنتيمتر|ميل|باوند|رطل|كوب|لتر|مل)\s*(?:كم|إلى|الى)\s*(كيلو|كيلومتر|متر|سنتيمتر|ميل|باوند|رطل|كوب|لتر|مل)/i);
   if(unit){
     const v=parseFloat(unit[1]);const map={'كيلو':1000,'كيلومتر':1000,'متر':1,'سنتيمتر':0.01,'ميل':1609.34,'باوند':0.4536,'رطل':0.4536,'كوب':0.24,'لتر':1,'مل':0.001};
     const f=map[unit[2]],t=map[unit[3]];
     if(f&&t)return `${v} ${unit[2]} = ${(v*f/t).toFixed(3)} ${unit[3]}`;
   }
-  // عملية حسابية
   const expr=q.match(/[\d\s\+\-\*\/\(\)\.%]+/g);
   if(expr&&expr.join('').length>=3){
     try{const res=Function('"use strict";return('+expr.join('')+')')();if(typeof res==='number'&&!isNaN(res))return `= ${res}`;}catch{}
@@ -658,7 +712,7 @@ async function translateText(text,to='ar'){
   }catch{return null}
 }
 
-/* ====== خرائط / قريب مني ====== */
+/* ====== خرائط ====== */
 function openNearby(place){
   if(!navigator.geolocation){alert('لا يوجد GPS');return}
   navigator.geolocation.getCurrentPosition(pos=>{
@@ -677,7 +731,7 @@ function setReminder(text,minutes){
   });
 }
 
-/* ====== توليد الصور ====== */
+/* ====== توليد صور ====== */
 async function makeImage(prompt,styleKey){
   const style=IMG_STYLES[styleKey]||IMG_STYLES.realistic;
   const full=`${prompt}, ${style} style, high quality`;
@@ -698,47 +752,32 @@ async function send(q){
   sendBtn.disabled=true;
   extractMemory(q);
 
-  /* 1) صورة */
+  /* 1) صورة مرفقة -> تحليل */
   if(attachedImage){
-    const img=attachedImage;attachedImage=null;
+    const rawImg=attachedImage;attachedImage=null;
     attachPreview.classList.add('hidden');input.placeholder='اسألني أي شيء...';
-    addUser(q||'حلل الصورة',img);
-    const {content:bc,el:be}=addBot('▍',true);bc.classList.add('typing');
-    let full='';
+    addUser(q||'حلل الصورة',rawImg);
+    const {content:bc,el:be}=addBot('🔍 جاري تحليل الصورة...',true);
+    bc.classList.add('typing');
     try{
+      const img=await compressImage(rawImg,1024);
       const {time,date}=timeInfo();
-      const sys=`أنت زعيم AI. حلل الصورة بعناية وأجب عن سؤال المستخدم.${memoryContext()} الوضع: ${mode}. الوقت: ${time}، التاريخ: ${date}.`;
-      const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
-        method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
-        body:JSON.stringify({model:VISION_MODEL,messages:[{role:'system',content:sys},{role:'user',content:[{type:'text',text:q||'صف لي هذه الصورة'},{type:'image_url',image_url:{url:img}}]}],temperature:0.7,max_tokens:1200,stream:true})
-      });
-      if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e?.error?.message||'خطأ')}
-      const reader=r.body.getReader();const dec=new TextDecoder();let buf='';
-      while(true){
-        const {done,value}=await reader.read();if(done)break;
-        buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
-        for(const line of lines){
-          const t=line.trim();if(!t.startsWith('data:'))continue;
-          const ds=t.slice(5).trim();if(ds==='[DONE]')continue;
-          try{const j=JSON.parse(ds);const d=j.choices?.[0]?.delta?.content||'';
-            if(d){full+=d;if(current===session){bc.textContent=full;chat.scrollTop=chat.scrollHeight}}
-          }catch{}
-        }
-      }
+      const sys=`أنت زعيم AI، مساعد عربي ذكي ومتخصص في حل الأسئلة والواجبات. حلل الصورة المرفقة بدقة: اقرأ كل النصوص والأرقام والرسوم، ثم أجب عن سؤال المستخدم بالتفصيل وبالعربية. إن كانت الصورة سؤالاً في البرمجة أو الرياضيات، فاكتب الحل الكامل مع الكود والشرح.${memoryContext()} الوضع: ${mode}. الوقت: ${time}، التاريخ: ${date}. استخدم تنسيق Markdown.`;
+      const result=await analyzeImage(img,q||'صف لي هذه الصورة بالتفصيل وحل أي سؤال فيها',sys);
       if(current!==session)return;
-      if(!full){bc.classList.remove('typing');bc.textContent='لم أتمكن من التحليل.'}
-      else{
-        bc.classList.remove('typing');bc.innerHTML=mdToHtml(full);
-        const acts=document.createElement('div');acts.className='msg-actions';
-        const cb=document.createElement('button');cb.innerHTML='📋 نسخ';cb.onclick=()=>{navigator.clipboard?.writeText(full);cb.textContent='✓ تم'};
-        const sb=document.createElement('button');sb.innerHTML='🔊 استمع';sb.onclick=()=>speak(full);
-        acts.append(cb,sb);be.appendChild(acts);
-        history.push({role:'user',content:q||'حلل الصورة'},{role:'assistant',content:full});
-        saveConversations();
-        if(voiceOn&&!chatScreen.classList.contains('hidden'))speak(full);
-      }
-    }catch(e){if(current===session){bc.classList.remove('typing');bc.textContent='تنبيه: '+e.message}}
-    finally{busy=false;sendBtn.disabled=false}
+      bc.classList.remove('typing');
+      bc.innerHTML=mdToHtml(result.text);
+      const acts=document.createElement('div');acts.className='msg-actions';
+      const cb=document.createElement('button');cb.innerHTML='📋 نسخ';
+      cb.onclick=()=>{navigator.clipboard?.writeText(result.text);cb.textContent='✓ تم';setTimeout(()=>cb.innerHTML='📋 نسخ',1500)};
+      const sb=document.createElement('button');sb.innerHTML='🔊 استمع';sb.onclick=()=>speak(result.text);
+      acts.append(cb,sb);be.appendChild(acts);
+      history.push({role:'user',content:q||'حلل الصورة'},{role:'assistant',content:result.text});
+      saveConversations();
+      if(voiceOn&&!chatScreen.classList.contains('hidden'))speak(result.text);
+    }catch(e){
+      if(current===session){bc.classList.remove('typing');bc.textContent='تنبيه: '+e.message}
+    }finally{busy=false;sendBtn.disabled=false}
     return;
   }
 
@@ -761,11 +800,7 @@ async function send(q){
         try{
           bc.textContent='🔍 جاري قراءة النص...';
           const text=await doOCR(ev.target.result);
-          bc.innerHTML=`<h3>📝 النص المستخرج</h3><pre>${escapeHtml(text||'لم يُعثر على نص')}</pre>
-            <div class="msg-actions">
-              <button onclick="send('ترجم هذا النص: ${escapeHtml(text.slice(0,300))}')">🌐 ترجم</button>
-              <button onclick="send('لخّص هذا النص: ${escapeHtml(text.slice(0,600))}')">📝 لخّص</button>
-            </div>`;
+          bc.innerHTML=`<h3>📝 النص المستخرج</h3><pre>${escapeHtml(text||'لم يُعثر على نص')}</pre>`;
         }catch(err){bc.textContent='⚠️ تعذر قراءة النص: '+err.message}
         finally{busy=false;sendBtn.disabled=false}
       };
@@ -813,7 +848,14 @@ async function send(q){
       bc.innerHTML=`<h3>🕌 مواقيت الصلاة</h3><ul><li>الفجر: ${t.Fajr}</li><li>الشروق: ${t.Sunrise}</li><li>الظهر: ${t.Dhuhr}</li><li>العصر: ${t.Asr}</li><li>المغرب: ${t.Maghrib}</li><li>العشاء: ${t.Isha}</li></ul>`;
       history.push({role:'user',content:q},{role:'assistant',content:'مواقيت الصلاة'});
       saveConversations();
-    }catch(e){bc.textContent='تعذر تحديد الموقع. تأكد من إذن الموقع.'}
+    }catch(e){
+      // نعرض حل بديل: مواقيت مكة
+      try{
+        const r=await fetch('https://api.aladhan.com/v1/timingsByCity?city=Makkah&country=SA&method=4');
+        const j=await r.json();const t=j.data.timings;
+        bc.innerHTML=`<h3>🕌 مواقيت الصلاة (مكة المكرمة كبديل)</h3><p style="color:var(--muted);font-size:11px">تعذر الوصول لموقعك، هذه مواقيت مكة:</p><ul><li>الفجر: ${t.Fajr}</li><li>الشروق: ${t.Sunrise}</li><li>الظهر: ${t.Dhuhr}</li><li>العصر: ${t.Asr}</li><li>المغرب: ${t.Maghrib}</li><li>العشاء: ${t.Isha}</li></ul>`;
+      }catch{bc.textContent='تعذر تحديد الموقع. تأكد من إذن الموقع.'}
+    }
     finally{busy=false;sendBtn.disabled=false}
     return;
   }
@@ -827,7 +869,7 @@ async function send(q){
       bc.innerHTML=`<h3>🌤️ الطقس الآن</h3><p>الحالة: <strong>${w.desc}</strong></p><p>الحرارة: <strong>${w.temp}°C</strong></p><p>الرطوبة: ${w.hum}%</p><p>الرياح: ${w.wind} كم/س</p>`;
       history.push({role:'user',content:q},{role:'assistant',content:`الطقس: ${w.desc}، ${w.temp}°C`});
       saveConversations();
-    }catch(e){bc.textContent='تعذر جلب الطقس.'}
+    }catch(e){bc.textContent='تعذر جلب الطقس. تأكد من إذن الموقع.'}
     finally{busy=false;sendBtn.disabled=false}
     return;
   }
@@ -835,15 +877,12 @@ async function send(q){
   /* 7) حاسبة */
   const calcRes=await smartCalc(q);
   if(calcRes){
-    addUser(q);
-    addBot(`🧮 ${calcRes}`);
+    addUser(q);addBot(`🧮 ${calcRes}`);
     history.push({role:'user',content:q},{role:'assistant',content:calcRes});
-    saveConversations();
-    busy=false;sendBtn.disabled=false;
-    return;
+    saveConversations();busy=false;sendBtn.disabled=false;return;
   }
 
-  /* 8) ترجمة مباشرة */
+  /* 8) ترجمة */
   const trMatch=q.match(/^(?:ترجم|ترجمي)\s+(.+)/);
   if(trMatch){
     addUser(q);
@@ -949,7 +988,6 @@ all('.tab').forEach(t=>t.onclick=()=>{all('.tab').forEach(x=>x.classList.toggle(
 all('[data-persona]').forEach(b=>b.onclick=()=>setMode(b.dataset.persona));
 function setMode(m){mode=m;personaPill.textContent=m;all('[data-persona]').forEach(x=>x.classList.toggle('active',x.dataset.persona===m));input.placeholder='اسألني في وضع '+m+'...'}
 
-/* ====== القائمة ====== */
 function openSheet(){
   sheet.innerHTML=`
     <h3>القائمة</h3>
@@ -960,8 +998,7 @@ function openSheet(){
     <div class="sheet-row" id="imgStyleBtn"><div class="em">🎨</div><div>أسلوب الصور (${IMG_STYLES[imageStyle]})</div></div>
     <div class="sheet-row" id="themeRow"><div class="em">🌙</div><div>الوضع (${THEME_MODES[theme]})</div></div>
     <div class="sheet-row" id="memoryRow"><div class="em">🧠</div><div>الذاكرة: ${memory.name||'—'}</div></div>
-    <div class="sheet-row" id="clearMemRow"><div class="em">🗑️</div><div>مسح الذاكرة</div></div>
-  `;
+    <div class="sheet-row" id="clearMemRow"><div class="em">🗑️</div><div>مسح الذاكرة</div></div>`;
   overlay.classList.remove('hidden');
   $('convBtn').onclick=showConversations;
   $('privateBtn').onclick=()=>{privateMode=true;privateBanner.classList.remove('hidden');closeSheet();addBot('🔒 تم تفعيل الوضع الخاص.')};
@@ -1017,7 +1054,6 @@ $('clearBtn').onclick=()=>{
 };
 $('menuBtn').onclick=openSheet;
 
-/* ====== التعرف الصوتي ====== */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
   const rec=new SR();rec.lang='ar-SA';rec.interimResults=false;rec.maxAlternatives=1;
@@ -1030,7 +1066,6 @@ if(SR){
   rec.onend=()=>mic.classList.remove('listening');
 }else{mic.onclick=()=>addBot('المتصفح لا يدعم التعرف على الصوت.')}
 
-/* ====== التشغيل ====== */
 loadConversations();
 const c=conversations.find(x=>x.id===currentConvId);
 if(c&&c.messages.length){chatHero.style.display='none';quickBtns.style.display='none';c.messages.forEach(m=>{if(m.role==='user')addUser(m.content);else addBot(m.content,false)})}
