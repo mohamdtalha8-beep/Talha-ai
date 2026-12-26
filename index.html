@@ -51,7 +51,7 @@ async function send(q){
         'Authorization':'Bearer '+GROQ_KEY
       },
       body:JSON.stringify({
-        model:"llama-3.3-70b-versatile",
+        model:"openai/gpt-oss-120b",
         messages:[
           {role:"system",content:"أنت زعيم AI، مساعد عربي ودود وعملي. أجب بالعربية بوضوح واختصار."},
           {role:"user",content:q}
