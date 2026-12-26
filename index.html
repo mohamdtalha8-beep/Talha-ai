@@ -7,223 +7,120 @@
 <meta name="description" content="زعيم AI — مساعدك الذكي">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <title>زعيم AI</title>
 <style>
-:root{
-  --bg:#12060a;
-  --wine:#7c203b;
-  --red:#c03952;
-  --gold:#f2d28a;
-  --muted:#d8c7cd;
-  --glass:rgba(255,255,255,.08);
-  --stroke:rgba(255,255,255,.18);
-}
+:root{--muted:#dcc3cb;--glass:rgba(255,255,255,.07);--stroke:rgba(255,255,255,.17);--red:#b5233f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{
-  margin:0;
-  color:#fff;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;
+body{margin:0;color:#fff;background:#1c0610;font-family:"IBM Plex Sans Arabic",-apple-system,Tahoma,sans-serif;overflow-x:hidden}
+button,input{font-family:inherit;color:#fff}
+button{cursor:pointer}
+button:active,.card:active{transform:scale(.97)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.bg-blur{position:fixed;inset:-15%;z-index:-1;filter:blur(55px);
   background:
-    radial-gradient(circle at 20% 10%, #8f1f3f 0%, transparent 40%),
-    radial-gradient(circle at 85% 30%, #c03952 0%, transparent 45%),
-    radial-gradient(circle at 50% 90%, #5e1228 0%, transparent 50%),
-    #12060a;
-  overflow-x:hidden;
-}
+  radial-gradient(ellipse 12% 45% at 55% 12%,#e8707c,transparent 100%),
+  radial-gradient(circle at 80% 42%,#d98a6a 0,transparent 20%),
+  radial-gradient(circle at 30% 68%,#d3113c 0,transparent 35%),
+  radial-gradient(circle at 75% 75%,#a30f35 0,transparent 35%),
+  radial-gradient(circle at 15% 25%,#5c0f24 0,transparent 35%),#1c0610;
+  animation:float 12s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate3d(4%,3%,0) scale(1.08)}}
+.screen{max-width:480px;margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+.hidden{display:none!important}
+.glass,.icon-btn,.tab,.card,.glass-btn,.recent,.chip,.composer,.round,.bot{
+  border:1px solid var(--stroke);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.logo-box{width:88px;height:88px;border-radius:22px;display:grid;place-items:center}
+.logo-box svg{width:48px;height:48px}
 
-.bg-blur{
-  position:fixed;inset:-20%;
-  z-index:-1;
-  filter:blur(80px);
-  opacity:.65;
-  background:
-    radial-gradient(circle at 25% 30%, #ff4d6d 0%, transparent 35%),
-    radial-gradient(circle at 75% 45%, #9d174d 0%, transparent 40%),
-    radial-gradient(circle at 50% 80%, #c03952 0%, transparent 45%);
-  animation:float 12s ease-in-out infinite alternate;
-}
-@keyframes float{
-  from{transform:translate3d(-3%, -2%, 0) scale(1)}
-  to{transform:translate3d(3%, 2%, 0) scale(1.08)}
-}
+#welcome{justify-content:space-between}
+#welcome .intro{margin-top:14vh}
+#welcome h1{font-size:44px;line-height:1.3;margin:18px 0 8px}
+#welcome p{color:var(--muted);font-size:14px;line-height:1.8;margin:0;max-width:300px}
+.terms{display:flex;gap:12px;align-items:center;font-size:11px;color:var(--muted);margin-bottom:22px}
+.dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--stroke);background:radial-gradient(#fff 35%,transparent 40%);flex-shrink:0}
+.glass-btn{width:100%;border-radius:99px;padding:13px;font-size:15px}
 
-.screen{
-  min-height:100vh;
-  min-height:100dvh;
-  display:flex;
-  flex-direction:column;
-  padding:calc(20px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
-}
-.hidden{display:none !important}
-
-/* ===== شاشة الترحيب ===== */
-#welcome{justify-content:space-between;text-align:right;padding-top:14vh}
-.logo-box{
-  width:64px;height:64px;border-radius:20px;
-  display:grid;place-items:center;font-size:32px;
-  background:linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.06));
-  border:1px solid var(--stroke);
-  backdrop-filter:blur(14px);
-  box-shadow:0 12px 30px rgba(0,0,0,.35);
-}
-#welcome h1{font-size:38px;line-height:1.2;margin:22px 0 10px;font-weight:800}
-#welcome p{color:var(--muted);font-size:15px;line-height:1.8;margin:0;max-width:320px}
-.welcome-bottom{display:flex;flex-direction:column;gap:14px}
-.terms{display:flex;gap:10px;align-items:flex-start;font-size:11px;color:var(--muted);line-height:1.6}
-.dot{width:8px;height:8px;border-radius:50%;background:#ff6b81;margin-top:5px;flex-shrink:0}
-.glass-btn{
-  width:100%;border:1px solid var(--stroke);
-  background:linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.06));
-  color:#fff;border-radius:999px;padding:16px;
-  font-size:16px;font-weight:700;cursor:pointer;
-  backdrop-filter:blur(12px);
-  transition:transform .15s ease, background .2s;
-}
-.glass-btn:active{transform:scale(.98);background:rgba(255,255,255,.22)}
-
-/* ===== الشاشة الرئيسية ===== */
-.top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.top-row,.chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .profile{display:flex;align-items:center;gap:10px}
-.avatar{
-  width:42px;height:42px;border-radius:50%;
-  display:grid;place-items:center;font-size:20px;
-  background:linear-gradient(145deg,#b83b57,#681c36);
-  border:1px solid var(--stroke);
-}
+.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#e0703c,#8c1d38)}
 .profile small{display:block;color:var(--muted);font-size:11px}
-.profile b{font-size:14px}
-.icon-btn{
-  width:42px;height:42px;border-radius:50%;
-  display:grid;place-items:center;font-size:18px;
-  background:var(--glass);border:1px solid var(--stroke);
-  color:#fff;cursor:pointer;backdrop-filter:blur(10px);
-}
-#home h2{font-size:26px;line-height:1.35;margin:4px 0 16px;font-weight:800}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{
-  white-space:nowrap;border:1px solid var(--stroke);
-  background:var(--glass);color:#fff;
-  border-radius:999px;padding:9px 16px;font-size:13px;cursor:pointer;
-  backdrop-filter:blur(10px);
-}
-.tab.active{background:linear-gradient(135deg,#b83b57,#7c203b);border-color:#ff8fa3}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+#home h2{font-size:28px;line-height:1.45;margin:18px 0 14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px;flex-shrink:0}
+.tab{white-space:nowrap;border-radius:99px;padding:9px 18px;font-size:13px}
+.tab.active,.pill{background:linear-gradient(135deg,#c22a46,#86182f)}
+.card{border-radius:14px;padding:14px;text-align:right}
+.card h4{margin:14px 0 4px;font-size:15px;font-weight:500}
+.card p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.grid2 .card{min-height:126px;display:flex;flex-direction:column;justify-content:space-between}
+.section-title{display:flex;justify-content:space-between;margin:20px 0 10px;font-size:14px}
+.section-title button{background:none;border:0;color:var(--muted);font-size:12px}
+.recent{display:flex;align-items:center;gap:12px;padding:7px;padding-left:16px;border-radius:99px;margin-bottom:9px;font-size:12px;text-align:right;width:100%}
+.recent i{width:42px;height:42px;border-radius:50%;border:1px solid var(--stroke);display:grid;place-items:center}
+.recent span{flex:1}
 
-.card{
-  border:1px solid var(--stroke);
-  background:linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.05));
-  border-radius:22px;padding:16px;
-  backdrop-filter:blur(16px);
-  box-shadow:0 14px 35px rgba(0,0,0,.25);
-  cursor:pointer;transition:transform .15s;
-}
-.card:active{transform:scale(.985)}
-.card h4{margin:8px 0 4px;font-size:15px}
-.card p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px;font-size:13px;color:var(--muted)}
-.section-title button{background:none;border:0;color:#ff9db0;font-size:12px;cursor:pointer}
-.recent{
-  display:flex;align-items:center;gap:12px;
-  padding:13px;border-radius:16px;margin-bottom:10px;
-  border:1px solid var(--stroke);
-  background:rgba(255,255,255,.06);
-  backdrop-filter:blur(10px);
-  font-size:13px;
-}
-.recent span:first-child{
-  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
-  background:rgba(255,255,255,.12);font-size:15px;flex-shrink:0;
-}
-
-/* ===== شاشة المحادثة ===== */
-#chatScreen{position:relative}
-.chat-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.chat-head .icon-btn{width:38px;height:38px;font-size:16px}
-.pill{
-  border:1px solid var(--stroke);background:var(--glass);
-  border-radius:999px;padding:7px 14px;font-size:12px;
-  backdrop-filter:blur(10px);
-}
-.chat-hero{text-align:center;margin:18px 0 14px}
-.chat-hero .logo-box{margin:0 auto 14px;width:58px;height:58px;font-size:28px}
-.chat-hero h3{margin:0 0 4px;font-size:18px}
-.chat-hero p{margin:0;color:var(--muted);font-size:12px}
-.quick{
-  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 16px;
-}
-.quick button{
-  border:1px solid var(--stroke);background:var(--glass);
-  color:#fff;border-radius:999px;padding:8px 13px;font-size:12px;
-  cursor:pointer;backdrop-filter:blur(10px);
-}
-.quick button:active{transform:scale(.96)}
-
-.chat{
-  flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;
-  padding:4px 2px 12px;
-}
-.msg{
-  max-width:88%;padding:12px 14px;border-radius:18px;font-size:14px;
-  line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;
-  backdrop-filter:blur(10px);
-}
-.bot{
-  align-self:flex-start;
-  background:rgba(255,255,255,.10);
-  border:1px solid var(--stroke);
-  border-top-right-radius:6px;
-}
-.user{
-  align-self:flex-end;
-  background:linear-gradient(135deg,#c03952,#7c203b);
-  border:1px solid rgba(255,255,255,.25);
-  border-top-left-radius:6px;
-}
-.composer{
-  display:flex;align-items:center;gap:8px;
-  margin-top:8px;
-  padding:7px;
-  border-radius:999px;
-  border:1px solid var(--stroke);
-  background:rgba(255,255,255,.10);
-  backdrop-filter:blur(18px);
-}
-.composer input{
-  flex:1;min-width:0;background:transparent;border:0;outline:none;
-  color:#fff;font-size:15px;padding:10px 8px;
-}
-.composer input::placeholder{color:#e6d5da;opacity:.7}
-.round{
-  width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;
-  display:grid;place-items:center;font-size:18px;color:#fff;
-  background:linear-gradient(135deg,#b83b57,#681c36);
-  flex-shrink:0;
-}
-.round.ghost{background:rgba(255,255,255,.12);border:1px solid var(--stroke)}
-.round.listening{animation:pulse 1.1s infinite;background:#d92b4b}
-@keyframes pulse{
-  50%{box-shadow:0 0 0 12px rgba(217,43,75,.18),0 0 30px rgba(217,43,75,.6)}
-}
-.status-dot{color:#7dff9b;font-size:10px;margin-inline-start:4px}
+#chatScreen{height:100vh;height:100dvh}
+.pill{border:1px solid var(--stroke);border-radius:99px;padding:8px 18px;font-size:13px;display:flex;gap:8px;align-items:center}
+.pill svg{width:18px;height:18px}
+.status-dot{color:#7dff9b;font-size:10px}
+.head-actions{display:flex;gap:6px}
+.icon-btn.on{background:var(--red)}
+.chat-hero{text-align:center;margin:5vh 0 20px}
+.chat-hero .logo-box{margin:0 auto 18px;border-radius:50%}
+.chat-hero h3{margin:0;font-size:21px}
+.chat-hero p{margin:4px 0;color:var(--muted);font-size:13px}
+.quick{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+.chip{display:flex;align-items:center;gap:8px;border-radius:99px;padding:5px;padding-left:14px;font-size:13px}
+.chip svg{width:34px;height:34px;padding:8px;border:1px solid var(--stroke);border-radius:50%}
+.chat{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px 0}
+.msg{max-width:88%;padding:11px 14px;border-radius:18px;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{align-self:flex-end;border-top-left-radius:5px}
+.user{align-self:flex-start;background:linear-gradient(135deg,#c22a46,#86182f);border-top-right-radius:5px}
+.speak{display:block;background:none;border:0;padding:6px 0 0;color:var(--muted);font-size:11px}
+.modes{display:flex;gap:8px;margin-bottom:10px}
+.modes .chip{padding:7px 14px}
+.modes svg{width:18px;height:18px;padding:0;border:0}
+.modes .active{background:rgba(181,35,63,.55)}
+#form{display:flex;gap:8px;margin:0}
+.composer{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:4px;border-radius:99px}
+.composer input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:16px}
+.composer input::placeholder{color:var(--muted)}
+.round{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.composer .round{width:40px;height:40px}
+.round.listening{background:#d92b4b;animation:pulse 1.1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(217,43,75,.25)}}
+button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="bg-blur"></div>
 
+<svg style="display:none">
+  <symbol id="crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
+  <symbol id="chatI" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="micI" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="codeI" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></symbol>
+  <symbol id="penI" viewBox="0 0 24 24"><path d="M4 20l4-1L20 7l-3-3L5 16z"/></symbol>
+  <symbol id="docI" viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></symbol>
+  <symbol id="starI" viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></symbol>
+  <symbol id="clockI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="soundI" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></symbol>
+</svg>
+
 <!-- ================= شاشة الترحيب ================= -->
 <section class="screen" id="welcome">
-  <div>
-    <div class="logo-box">👑</div>
+  <div class="intro">
+    <div class="logo-box glass"><svg><use href="#crown"/></svg></div>
     <h1>أهلاً، أنا<br>زعيم</h1>
     <p>مساعدك الذكي العربي، جاهز للإجابة عن أسئلتك ومساعدتك في مهامك اليومية.</p>
   </div>
-  <div class="welcome-bottom">
-    <div class="terms">
-      <span class="dot"></span>
-      <span>بالمتابعة أنت توافق على استخدام التطبيق لأغراض شخصية. هذا إصدار تجريبي.</span>
-    </div>
+  <div>
+    <div class="terms"><span class="dot"></span><span>بالمتابعة أنت توافق على استخدام التطبيق لأغراض شخصية. هذا إصدار تجريبي.</span></div>
     <button class="glass-btn" id="startBtn">متابعة</button>
   </div>
 </section>
@@ -232,17 +129,12 @@ body{
 <section class="screen hidden" id="home">
   <div class="top-row">
     <div class="profile">
-      <div class="avatar">👑</div>
-      <div>
-        <small>مرحباً بعودتك</small>
-        <b>يا زعيم</b>
-      </div>
+      <div class="avatar"><svg><use href="#crown"/></svg></div>
+      <div><small>مرحباً بعودتك</small><b>يا زعيم</b></div>
     </div>
-    <button class="icon-btn" id="goChatTop">💬</button>
+    <button class="icon-btn" id="goChatTop" aria-label="المحادثة"><svg><use href="#chatI"/></svg></button>
   </div>
-
   <h2>ما الفكرة التي تريد<br>إنجازها اليوم؟</h2>
-
   <div class="tabs">
     <button class="tab active">عام</button>
     <button class="tab">كتابة</button>
@@ -250,65 +142,58 @@ body{
     <button class="tab">برمجة</button>
     <button class="tab">تحليل</button>
   </div>
-
   <div class="card" id="cardChat">
-    <div style="font-size:22px">💬</div>
+    <svg><use href="#chatI"/></svg>
     <h4>محادثة ذكية</h4>
     <p>اسألني أي شيء واحصل على إجابة فورية بالعربية.</p>
   </div>
-
   <div class="grid2">
-    <div class="card" id="cardVoice">
-      <div style="font-size:22px">🎙️</div>
-      <h4>تحدث معي</h4>
-      <p>حوّل صوتك إلى نص وابدأ المحادثة فوراً.</p>
-    </div>
-    <div class="card" id="cardTips">
-      <div style="font-size:22px">✨</div>
-      <h4>أفكار وكتابة</h4>
-      <p>صياغة رسائل، خطط، وأفكار إبداعية.</p>
-    </div>
+    <div class="card" id="cardVoice"><svg><use href="#micI"/></svg><div><h4>تحدث معي</h4><p>تكلم وأرد عليك بصوتي.</p></div></div>
+    <div class="card" id="cardTips"><svg><use href="#penI"/></svg><div><h4>أفكار وكتابة</h4><p>رسائل، خطط، وأفكار.</p></div></div>
   </div>
-
-  <div class="section-title">
-    <span>آخر التفاعلات</span>
-    <button id="goChatRecent">فتح المحادثة</button>
-  </div>
-
-  <div class="recent"><span>💡</span><span>اسألني عن أي معلومة أو نصيحة سريعة</span></div>
-  <div class="recent"><span>📝</span><span>ساعدني في كتابة رسالة أو منشور</span></div>
-  <div class="recent"><span>🧭</span><span>اقترح عليّ خطة عمل لهذا اليوم</span></div>
+  <div class="section-title"><span>آخر التفاعلات</span><button id="goChatRecent">فتح المحادثة</button></div>
+  <button class="recent" data-q="أعطني نصيحة سريعة ومفيدة"><i><svg><use href="#starI"/></svg></i><span>اسألني عن أي معلومة أو نصيحة سريعة</span>↖</button>
+  <button class="recent" data-q="ساعدني في كتابة رسالة أو منشور"><i><svg><use href="#penI"/></svg></i><span>ساعدني في كتابة رسالة أو منشور</span>↖</button>
+  <button class="recent" data-q="اقترح عليّ خطة عمل لهذا اليوم"><i><svg><use href="#docI"/></svg></i><span>اقترح عليّ خطة عمل لهذا اليوم</span>↖</button>
 </section>
 
 <!-- ================= شاشة المحادثة ================= -->
 <section class="screen hidden" id="chatScreen">
   <div class="chat-head">
-    <button class="icon-btn" id="backBtn">→</button>
-    <div class="pill">زعيم AI <span class="status-dot">●</span></div>
-    <button class="icon-btn" id="clearBtn">⟳</button>
+    <button class="icon-btn" id="backBtn" aria-label="رجوع">›</button>
+    <div class="pill"><svg><use href="#crown"/></svg>زعيم AI <span class="status-dot">●</span></div>
+    <div class="head-actions">
+      <button class="icon-btn on" id="voiceBtn" aria-label="الرد الصوتي" aria-pressed="true"><svg><use href="#soundI"/></svg></button>
+      <button class="icon-btn" id="clearBtn" aria-label="محادثة جديدة">⟳</button>
+    </div>
   </div>
 
-  <div class="chat-hero" id="chatHero">
-    <div class="logo-box">👑</div>
-    <h3>مرحباً، أنا زعيم</h3>
-    <p>كيف أقدر أساعدك اليوم؟</p>
+  <div class="chat" id="chat" aria-live="polite">
+    <div id="chatHero" class="chat-hero">
+      <div class="logo-box glass"><svg><use href="#crown"/></svg></div>
+      <h3>مرحباً، أنا زعيم</h3>
+      <p>كيف أقدر أساعدك اليوم؟</p>
+    </div>
+    <div class="quick" id="quickBtns">
+      <button class="chip"><svg><use href="#docI"/></svg>اقترح خطة</button>
+      <button class="chip"><svg><use href="#penI"/></svg>ساعدني في كتابة</button>
+      <button class="chip"><svg><use href="#starI"/></svg>اشرح لي فكرة</button>
+      <button class="chip"><svg><use href="#docI"/></svg>لخّص نصاً</button>
+      <button class="chip"><svg><use href="#clockI"/></svg>كم الساعة؟</button>
+    </div>
   </div>
 
-  <div class="quick" id="quickBtns">
-    <button>اقترح خطة</button>
-    <button>ساعدني في كتابة</button>
-    <button>اشرح لي فكرة</button>
-    <button>لخّص نصاً</button>
-    <button>كم الساعة؟</button>
+  <div class="modes">
+    <button class="chip active" data-mode="مساعد"><svg><use href="#starI"/></svg>مساعد ذكي</button>
+    <button class="chip" data-mode="برمجة"><svg><use href="#codeI"/></svg>مبرمج</button>
   </div>
-
-  <div class="chat" id="chat" aria-live="polite"></div>
-
-  <form class="composer" id="form">
-    <button type="button" class="round ghost" id="plusBtn">＋</button>
-    <input id="prompt" autocomplete="off" placeholder="اسألني أي شيء..." aria-label="اكتب سؤالك">
-    <button type="button" class="round ghost" id="mic" aria-label="تحدث">🎙️</button>
-    <button type="submit" class="round" id="send" aria-label="إرسال">➤</button>
+  <form id="form">
+    <div class="composer">
+      <button type="button" class="round glass" id="plusBtn" aria-label="محادثة جديدة">＋</button>
+      <input id="prompt" autocomplete="off" placeholder="اسألني أي شيء..." aria-label="اكتب سؤالك">
+      <button type="submit" class="round glass" id="send" aria-label="إرسال">➤</button>
+    </div>
+    <button type="button" class="round" id="mic" aria-label="تحدث"><svg><use href="#micI"/></svg></button>
   </form>
 </section>
 
@@ -316,42 +201,80 @@ body{
 /* ====== مفتاح Groq ====== */
 const GROQ_KEY = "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";
 
+const $=id=>document.getElementById(id);
+const all=s=>document.querySelectorAll(s);
+const welcome=$('welcome'),home=$('home'),chatScreen=$('chatScreen');
+const chat=$('chat'),form=$('form'),input=$('prompt'),sendBtn=$('send'),mic=$('mic');
+const chatHero=$('chatHero'),quickBtns=$('quickBtns'),voiceBtn=$('voiceBtn');
+let lastReply='مرحباً بك في زعيم AI';
+let history=[],mode='مساعد',voiceOn=true,busy=false,session=0;
+
+/* ====== الصوت (نطق الردود) ====== */
+const synth=window.speechSynthesis;
+function speak(text){
+  if(!synth)return;
+  synth.cancel();
+  const clean=text.replace(/```[\s\S]*?```/g,' الكود مكتوب على الشاشة. ').replace(/[*#_`|>]/g,'');
+  const voice=synth.getVoices().find(v=>v.lang.startsWith('ar'));
+  (clean.match(/[^.!؟\n]{1,180}[.!؟\n]?/g)||[]).forEach(part=>{
+    const u=new SpeechSynthesisUtterance(part);
+    u.lang='ar-SA';
+    if(voice)u.voice=voice;
+    synth.speak(u);
+  });
+}
+function unlockVoice(){ if(synth&&voiceOn) synth.speak(new SpeechSynthesisUtterance(' ')); }
+voiceBtn.onclick=()=>{
+  voiceOn=!voiceOn;
+  voiceBtn.classList.toggle('on',voiceOn);
+  voiceBtn.setAttribute('aria-pressed',voiceOn);
+  if(!voiceOn&&synth)synth.cancel();
+};
+
 /* ====== التنقل ====== */
-const welcome=document.getElementById('welcome');
-const home=document.getElementById('home');
-const chatScreen=document.getElementById('chatScreen');
 function show(el){
   [welcome,home,chatScreen].forEach(s=>s.classList.add('hidden'));
   el.classList.remove('hidden');
   window.scrollTo({top:0});
+  if(el!==chatScreen&&synth)synth.cancel();
 }
-document.getElementById('startBtn').onclick=()=>show(home);
-document.getElementById('goChatTop').onclick=()=>show(chatScreen);
-document.getElementById('cardChat').onclick=()=>show(chatScreen);
-document.getElementById('cardVoice').onclick=()=>{show(chatScreen);setTimeout(()=>mic.click(),300)};
-document.getElementById('cardTips').onclick=()=>{show(chatScreen);input.value='ساعدني في كتابة رسالة قصيرة وودية';input.focus()};
-document.getElementById('goChatRecent').onclick=()=>show(chatScreen);
-document.getElementById('backBtn').onclick=()=>show(home);
+$('startBtn').onclick=()=>show(home);
+$('goChatTop').onclick=()=>show(chatScreen);
+$('cardChat').onclick=()=>show(chatScreen);
+$('cardVoice').onclick=()=>{show(chatScreen);mic.click()};
+$('cardTips').onclick=()=>{show(chatScreen);input.value='ساعدني في كتابة رسالة قصيرة وودية';input.focus()};
+$('goChatRecent').onclick=()=>show(chatScreen);
+$('backBtn').onclick=()=>show(home);
+all('.recent').forEach(b=>b.onclick=()=>{show(chatScreen);unlockVoice();send(b.dataset.q)});
+all('.tab').forEach(t=>t.onclick=()=>{
+  all('.tab').forEach(x=>x.classList.toggle('active',x===t));
+  setMode(t.textContent);
+  show(chatScreen);
+});
+all('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+function setMode(m){
+  mode=m;
+  all('[data-mode]').forEach(x=>x.classList.toggle('active',x.dataset.mode===m));
+  input.placeholder=(m==='مساعد'||m==='عام')?'اسألني أي شيء...':'اسألني في وضع '+m+'...';
+}
 
 /* ====== المحادثة ====== */
-const chat=document.getElementById('chat');
-const form=document.getElementById('form');
-const input=document.getElementById('prompt');
-const sendBtn=document.getElementById('send');
-const mic=document.getElementById('mic');
-const chatHero=document.getElementById('chatHero');
-const quickBtns=document.getElementById('quickBtns');
-let lastReply='مرحباً بك في زعيم AI';
-
 function add(text,who){
-  if(chatHero) chatHero.style.display='none';
-  if(quickBtns) quickBtns.style.display='none';
+  chatHero.style.display='none';
+  quickBtns.style.display='none';
   const el=document.createElement('div');
   el.className='msg '+who;
   el.textContent=text;
+  if(who==='bot'){
+    lastReply=text;
+    const b=document.createElement('button');
+    b.type='button';b.className='speak';b.textContent='🔊 استمع';
+    b.onclick=()=>speak(text);
+    el.appendChild(b);
+  }
   chat.appendChild(el);
   chat.scrollTop=chat.scrollHeight;
-  if(who==='bot') lastReply=text;
+  return el;
 }
 
 /* الوقت والتاريخ المحلي */
@@ -363,49 +286,52 @@ function timeInfo(){
 }
 
 async function send(q){
-  if(!q.trim())return;
+  q=q.trim();
+  if(!q||busy)return;
+  busy=true;
+  const current=session;
   add(q,'user');
   input.value='';
   sendBtn.disabled=true;
-  sendBtn.textContent='…';
+  const wait=add('زعيم يكتب…','user');
+  wait.className='msg bot';
   try{
     const {time,date}=timeInfo();
-    const sys=`أنت زعيم AI، مساعد عربي ذكي وودود وعملي. أجب بالعربية الفصحى المبسطة، بوضوح واختصار. الوقت الحالي على جهاز المستخدم هو ${time}، والتاريخ هو ${date}. إذا سأل عن الوقت أو التاريخ فأجب مباشرة بهذه المعلومة. لا تدّعِ أنك تحكم الهاتف.`;
-
+    const sys=`أنت زعيم AI، مساعد عربي ذكي وودود وعملي. أجب بالعربية الفصحى المبسطة، بوضوح واختصار. الوضع الحالي: ${mode}. الوقت الحالي على جهاز المستخدم هو ${time}، والتاريخ هو ${date}. إذا سأل عن الوقت أو التاريخ فأجب مباشرة بهذه المعلومة. لا تدّعِ أنك تحكم الهاتف.`;
     const response=await fetch("https://api.groq.com/openai/v1/chat/completions",{
       method:'POST',
-      headers:{
-        'Content-Type':'application/json',
-        'Authorization':'Bearer '+GROQ_KEY
-      },
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
       body:JSON.stringify({
         model:"openai/gpt-oss-120b",
-        messages:[
-          {role:"system",content:sys},
-          {role:"user",content:q}
-        ],
+        messages:[{role:"system",content:sys},...history.slice(-10),{role:"user",content:q}],
         temperature:0.7,
-        max_tokens:800
+        max_tokens:1500
       })
     });
     const data=await response.json();
     if(!response.ok) throw new Error(data?.error?.message||'حدث خطأ في الاتصال.');
+    if(current!==session)return;
     const reply=(data.choices?.[0]?.message?.content||'').trim();
     add(reply||'لم يصل رد.','bot');
+    if(reply){
+      history.push({role:'user',content:q},{role:'assistant',content:reply});
+      if(voiceOn&&!chatScreen.classList.contains('hidden'))speak(reply);
+    }
   }catch(e){
-    add('تنبيه: '+e.message,'bot');
+    if(current===session)add('تنبيه: '+e.message,'bot');
   }finally{
+    wait.remove();
+    busy=false;
     sendBtn.disabled=false;
-    sendBtn.textContent='➤';
   }
 }
 
-form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
-document.querySelectorAll('#quickBtns button').forEach(b=>{
-  b.onclick=()=>send(b.textContent.trim());
-});
-document.getElementById('clearBtn').onclick=()=>{
-  chat.innerHTML='';
+form.addEventListener('submit',e=>{e.preventDefault();unlockVoice();send(input.value)});
+all('#quickBtns button').forEach(b=>b.onclick=()=>{unlockVoice();send(b.textContent)});
+$('clearBtn').onclick=$('plusBtn').onclick=()=>{
+  session++;history=[];
+  if(synth)synth.cancel();
+  all('.msg').forEach(m=>m.remove());
   chatHero.style.display='';
   quickBtns.style.display='';
 };
@@ -418,13 +344,15 @@ if(SR){
   rec.interimResults=false;
   rec.maxAlternatives=1;
   mic.addEventListener('click',()=>{
-    try{rec.start();mic.classList.add('listening')}catch(e){}
+    if(synth)synth.cancel();
+    unlockVoice();
+    try{rec.start();mic.classList.add('listening')}catch(e){rec.stop()}
   });
   rec.onresult=e=>send(e.results[0][0].transcript);
-  rec.onerror=()=>mic.classList.remove('listening');
+  rec.onerror=()=>{mic.classList.remove('listening');input.placeholder='تعذّر سماعك، تأكد من إذن الميكروفون'};
   rec.onend=()=>mic.classList.remove('listening');
 }else{
-  mic.disabled=true;
+  mic.onclick=()=>add('المتصفح لا يدعم التعرف على الصوت. استخدم ميكروفون لوحة المفاتيح.','bot');
 }
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
