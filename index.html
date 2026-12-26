@@ -90,8 +90,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .msg strong{font-weight:700}
 .msg blockquote{border-inline-start:3px solid var(--red);margin:.5em 0;padding-inline-start:10px;color:var(--muted)}
 .msg a{color:#ff9db0;text-decoration:underline}
-.msg-actions{display:flex;gap:8px;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,.1);font-size:11px}
-.msg-actions button{background:none;border:0;color:var(--muted);font-size:11px;display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:8px}
+.msg img{width:100%;border-radius:14px;margin-top:8px;display:block}
+.msg-actions{display:flex;gap:8px;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;flex-wrap:wrap}
+.msg-actions button,.msg-actions a{background:none;border:0;color:var(--muted);font-size:11px;display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:8px;text-decoration:none;cursor:pointer}
 .msg-actions button:active{background:rgba(255,255,255,.1)}
 .typing::after{content:'▍';animation:blink 1s steps(2) infinite;margin-inline-start:2px}
 @keyframes blink{50%{opacity:0}}
@@ -124,8 +125,8 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
   <symbol id="starI" viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></symbol>
   <symbol id="clockI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="soundI" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></symbol>
-  <symbol id="copyI" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
   <symbol id="refreshI" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
+  <symbol id="imgI" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
 </svg>
 
 <!-- ================= شاشة الترحيب ================= -->
@@ -133,7 +134,7 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
   <div class="intro">
     <div class="logo-box glass"><svg><use href="#crown"/></svg></div>
     <h1>أهلاً، أنا<br>زعيم</h1>
-    <p>مساعدك الذكي العربي، جاهز للإجابة عن أسئلتك ومساعدتك في مهامك اليومية.</p>
+    <p>مساعدك الذكي العربي، جاهز للإجابة عن أسئلتك وتوليد الصور ومساعدتك في مهامك اليومية.</p>
   </div>
   <div>
     <div class="terms"><span class="dot"></span><span>بالمتابعة أنت توافق على استخدام التطبيق لأغراض شخصية. هذا إصدار تجريبي.</span></div>
@@ -164,11 +165,11 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
     <p>اسألني أي شيء واحصل على إجابة فورية بالعربية.</p>
   </div>
   <div class="grid2">
+    <div class="card" id="cardImage"><svg><use href="#imgI"/></svg><div><h4>توليد صور</h4><p>ارسم لي أي فكرة بالذكاء الاصطناعي.</p></div></div>
     <div class="card" id="cardVoice"><svg><use href="#micI"/></svg><div><h4>تحدث معي</h4><p>تكلم وأرد عليك بصوتي.</p></div></div>
-    <div class="card" id="cardTips"><svg><use href="#penI"/></svg><div><h4>أفكار وكتابة</h4><p>رسائل، خطط، وأفكار.</p></div></div>
   </div>
   <div class="section-title"><span>آخر التفاعلات</span><button id="goChatRecent">فتح المحادثة</button></div>
-  <button class="recent" data-q="أعطني نصيحة سريعة ومفيدة"><i><svg><use href="#starI"/></svg></i><span>اسألني عن أي معلومة أو نصيحة سريعة</span>↖</button>
+  <button class="recent" data-q="ارسم لي قطة لابسة تاج ملكي بأسلوب فنّي"><i><svg><use href="#imgI"/></svg></i><span>ارسم لي قطة لابسة تاج ملكي</span>↖</button>
   <button class="recent" data-q="ساعدني في كتابة رسالة أو منشور"><i><svg><use href="#penI"/></svg></i><span>ساعدني في كتابة رسالة أو منشور</span>↖</button>
   <button class="recent" data-q="اقترح عليّ خطة عمل لهذا اليوم"><i><svg><use href="#docI"/></svg></i><span>اقترح عليّ خطة عمل لهذا اليوم</span>↖</button>
 </section>
@@ -191,10 +192,10 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
       <p>كيف أقدر أساعدك اليوم؟</p>
     </div>
     <div class="quick" id="quickBtns">
+      <button class="chip"><svg><use href="#imgI"/></svg>ارسم صورة</button>
       <button class="chip"><svg><use href="#docI"/></svg>اقترح خطة</button>
       <button class="chip"><svg><use href="#penI"/></svg>ساعدني في كتابة</button>
       <button class="chip"><svg><use href="#starI"/></svg>اشرح لي فكرة</button>
-      <button class="chip"><svg><use href="#docI"/></svg>لخّص نصاً</button>
       <button class="chip"><svg><use href="#clockI"/></svg>كم الساعة؟</button>
     </div>
   </div>
@@ -242,7 +243,7 @@ function loadHistory(){
   }catch{}
 }
 
-/* ====== الصوت (نطق الردود) ====== */
+/* ====== الصوت ====== */
 const synth=window.speechSynthesis;
 function speak(text){
   if(!synth)return;
@@ -263,25 +264,18 @@ voiceBtn.onclick=()=>{
   if(!voiceOn&&synth)synth.cancel();
 };
 
-/* ====== تحويل Markdown مبسّط ====== */
+/* ====== Markdown ====== */
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function mdToHtml(md){
   let html=escapeHtml(md);
-  // code blocks
   html=html.replace(/```(\w+)?\n([\s\S]*?)```/g,(m,lang,code)=>`<pre><code>${code.trim()}</code></pre>`);
-  // inline code
   html=html.replace(/`([^`]+)`/g,'<code>$1</code>');
-  // headings
   html=html.replace(/^### (.*)$/gm,'<h3>$1</h3>');
   html=html.replace(/^## (.*)$/gm,'<h3>$1</h3>');
   html=html.replace(/^# (.*)$/gm,'<h3>$1</h3>');
-  // bold
   html=html.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
-  // links
   html=html.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
-  // blockquote
   html=html.replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>');
-  // lists
   html=html.replace(/(?:^|\n)((?:\s*[-*] .+(?:\n|$))+)/g,(m,block)=>{
     const items=block.trim().split('\n').map(l=>`<li>${l.replace(/^\s*[-*] /,'')}</li>`).join('');
     return `\n<ul>${items}</ul>`;
@@ -290,7 +284,6 @@ function mdToHtml(md){
     const items=block.trim().split('\n').map(l=>`<li>${l.replace(/^\s*\d+\. /,'')}</li>`).join('');
     return `\n<ol>${items}</ol>`;
   });
-  // paragraphs
   html=html.split(/\n{2,}/).map(p=>{
     if(/^<(h3|ul|ol|pre|blockquote)/.test(p.trim()))return p;
     return `<p>${p.replace(/\n/g,'<br>')}</p>`;
@@ -314,13 +307,9 @@ function addBot(text,isStreaming=false){
   el.className='msg bot';
   const content=document.createElement('div');
   content.className='msg-content';
-  if(isStreaming){
-    content.textContent=text;
-  }else{
-    content.innerHTML=mdToHtml(text);
-  }
+  if(isStreaming){content.textContent=text}
+  else{content.innerHTML=mdToHtml(text)}
   el.appendChild(content);
-  // actions
   if(!isStreaming){
     const actions=document.createElement('div');
     actions.className='msg-actions';
@@ -330,8 +319,7 @@ function addBot(text,isStreaming=false){
     const speakBtn=document.createElement('button');
     speakBtn.innerHTML='🔊 استمع';
     speakBtn.onclick=()=>speak(text);
-    actions.appendChild(copyBtn);
-    actions.appendChild(speakBtn);
+    actions.appendChild(copyBtn);actions.appendChild(speakBtn);
     el.appendChild(actions);
   }
   chat.appendChild(el);
@@ -339,7 +327,7 @@ function addBot(text,isStreaming=false){
   return {el,content};
 }
 
-/* الوقت والتاريخ */
+/* ====== الوقت ====== */
 function timeInfo(){
   const d=new Date();
   const time=d.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
@@ -347,16 +335,63 @@ function timeInfo(){
   return {time,date};
 }
 
-/* ====== الإرسال (Streaming) ====== */
+/* ====== توليد الصور (Pollinations) ====== */
+async function makeImage(cleanPrompt){
+  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=768&height=768&nologo=true&model=flux`;
+  const img=new Image();
+  img.crossOrigin='anonymous';
+  await new Promise((resolve,reject)=>{
+    img.onload=resolve;
+    img.onerror=reject;
+    img.src=url;
+    setTimeout(reject,30000);
+  });
+  return url;
+}
+
+/* ====== الإرسال ====== */
 async function send(q){
   q=(q||'').trim();
   if(!q||busy)return;
   busy=true;
   const current=session;
-  addUser(q);
   input.value='';
   sendBtn.disabled=true;
 
+  // فحص طلب صورة
+  const imgMatch=q.match(/^(ارسم|اصنع|ولد|انشئ|أرسم|اصنع لي|ولد لي|صور لي|ارسم لي|تخيل|تخيّل)\s*(.+)/i);
+  if(imgMatch){
+    addUser(q);
+    const cleanPrompt=imgMatch[2].trim();
+    const {el:loadingEl,content:loadingContent}=addBot('🎨 جاري رسم الصورة...');
+    loadingContent.innerHTML=`<p>🎨 جاري رسم: <strong>${escapeHtml(cleanPrompt)}</strong></p>`;
+    try{
+      const url=await makeImage(cleanPrompt);
+      if(current!==session){loadingEl.remove();return}
+      loadingContent.innerHTML=`
+        <p>🎨 <strong>${escapeHtml(cleanPrompt)}</strong></p>
+        <img src="${url}" alt="${escapeHtml(cleanPrompt)}" loading="lazy">
+        <div class="msg-actions">
+          <button type="button" onclick="window.open('${url}','_blank')">🔗 فتح</button>
+          <a href="${url}" download="zaeem-image.jpg" target="_blank">⬇️ تحميل</a>
+        </div>
+      `;
+      const reply=`تم رسم الصورة: "${cleanPrompt}"`;
+      history.push({role:'user',content:q},{role:'assistant',content:reply});
+      saveHistory();
+    }catch(e){
+      if(current===session){
+        loadingContent.innerHTML=`<p>⚠️ تعذر توليد الصورة. حاول مرة أخرى.</p>`;
+      }
+    }finally{
+      busy=false;
+      sendBtn.disabled=false;
+    }
+    return;
+  }
+
+  // محادثة نصية عادية
+  addUser(q);
   const {content:botContent,el:botEl}=addBot('▍',true);
   botContent.classList.add('typing');
 
@@ -416,7 +451,6 @@ async function send(q){
     }else{
       botContent.classList.remove('typing');
       botContent.innerHTML=mdToHtml(fullReply);
-      // actions
       const actions=document.createElement('div');
       actions.className='msg-actions';
       const copyBtn=document.createElement('button');
@@ -425,8 +459,7 @@ async function send(q){
       const speakBtn=document.createElement('button');
       speakBtn.innerHTML='🔊 استمع';
       speakBtn.onclick=()=>speak(fullReply);
-      actions.appendChild(copyBtn);
-      actions.appendChild(speakBtn);
+      actions.appendChild(copyBtn);actions.appendChild(speakBtn);
       botEl.appendChild(actions);
 
       history.push({role:'user',content:q},{role:'assistant',content:fullReply});
@@ -454,8 +487,8 @@ function show(el){
 $('startBtn').onclick=()=>show(home);
 $('goChatTop').onclick=()=>show(chatScreen);
 $('cardChat').onclick=()=>show(chatScreen);
+$('cardImage').onclick=()=>{show(chatScreen);input.value='ارسم لي ';input.focus()};
 $('cardVoice').onclick=()=>{show(chatScreen);mic.click()};
-$('cardTips').onclick=()=>{show(chatScreen);input.value='ساعدني في كتابة رسالة قصيرة وودية';input.focus()};
 $('goChatRecent').onclick=()=>show(chatScreen);
 $('backBtn').onclick=()=>show(home);
 all('.recent').forEach(b=>b.onclick=()=>{show(chatScreen);send(b.dataset.q)});
@@ -472,7 +505,11 @@ function setMode(m){
 }
 
 form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
-all('#quickBtns button').forEach(b=>b.onclick=()=>send(b.textContent));
+all('#quickBtns button').forEach(b=>b.onclick=()=>{
+  const txt=b.textContent.trim();
+  if(txt==='ارسم صورة'){input.value='ارسم لي ';input.focus();return}
+  send(txt);
+});
 $('clearBtn').onclick=$('plusBtn').onclick=()=>{
   session++;history=[];
   saveHistory();
@@ -497,7 +534,7 @@ if(SR){
   rec.onerror=()=>{mic.classList.remove('listening');input.placeholder='تعذّر سماعك، تأكد من إذن الميكروفون'};
   rec.onend=()=>mic.classList.remove('listening');
 }else{
-  mic.onclick=()=>addBot('المتصفح لا يدعم التعرف على الصوت. استخدم ميكروفون لوحة المفاتيح.');
+  mic.onclick=()=>addBot('المتصفح لا يدعم التعرف على الصوت.');
 }
 
 loadHistory();
