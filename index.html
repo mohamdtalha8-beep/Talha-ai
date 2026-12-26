@@ -39,7 +39,6 @@ body.light .recent,body.light .chip,body.light .composer,body.light .round,body.
   box-shadow:0 4px 18px rgba(120,20,40,.08)}
 .logo-box{width:88px;height:88px;border-radius:22px;display:grid;place-items:center}
 .logo-box svg{width:48px;height:48px}
-
 #welcome{justify-content:space-between}
 #welcome .intro{margin-top:12vh}
 #welcome h1{font-size:44px;line-height:1.3;margin:18px 0 8px}
@@ -47,7 +46,6 @@ body.light .recent,body.light .chip,body.light .composer,body.light .round,body.
 .terms{display:flex;gap:12px;align-items:center;font-size:11px;color:var(--muted);margin-bottom:22px}
 .dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--stroke);background:radial-gradient(#fff 35%,transparent 40%);flex-shrink:0}
 .glass-btn{width:100%;border-radius:99px;padding:13px;font-size:15px;color:inherit}
-
 .top-row,.chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .profile{display:flex;align-items:center;gap:10px}
 .avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#e0703c,#8c1d38);color:#fff}
@@ -68,7 +66,6 @@ body.light .recent,body.light .chip,body.light .composer,body.light .round,body.
 .recent{display:flex;align-items:center;gap:12px;padding:7px;padding-left:16px;border-radius:99px;margin-bottom:9px;font-size:12px;text-align:right;width:100%;color:inherit}
 .recent i{width:40px;height:40px;border-radius:50%;border:1px solid var(--stroke);display:grid;place-items:center;font-style:normal}
 .recent span{flex:1}
-
 #chatScreen{height:100vh;height:100dvh}
 .pill{border:1px solid var(--stroke);border-radius:99px;padding:7px 15px;font-size:12px;display:flex;gap:6px;align-items:center}
 .pill svg{width:16px;height:16px}
@@ -120,8 +117,6 @@ body.light .msg-actions{border-top-color:rgba(120,20,40,.1)}
 .attach-preview img{width:48px;height:48px;object-fit:cover;border-radius:10px}
 .attach-preview span{flex:1;font-size:12px;color:var(--muted)}
 .attach-preview button{background:none;border:0;color:#ff9db0;font-size:18px}
-
-/* Modal / Sheet */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
 .sheet{width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:18px;max-height:85vh;overflow:auto;animation:up .25s ease}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -132,7 +127,6 @@ body.light .msg-actions{border-top-color:rgba(120,20,40,.1)}
 .conv-item{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .conv-item .title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .conv-item button{background:none;border:0;color:#ff9db0;font-size:16px}
-
 button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -161,7 +155,6 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
   <symbol id="bellI" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 3H4zM10 21h4"/></symbol>
 </svg>
 
-<!-- ================= شاشة الترحيب ================= -->
 <section class="screen" id="welcome">
   <div class="intro">
     <div class="logo-box glass"><svg><use href="#crown"/></svg></div>
@@ -174,7 +167,6 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
   </div>
 </section>
 
-<!-- ================= الشاشة الرئيسية ================= -->
 <section class="screen hidden" id="home">
   <div class="top-row">
     <div class="profile">
@@ -215,7 +207,6 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
   <button class="recent" data-q="اقترح عليّ خطة عمل لهذا اليوم"><i><svg><use href="#docI"/></svg></i><span>اقترح عليّ خطة عمل لهذا اليوم</span>↖</button>
 </section>
 
-<!-- ================= شاشة المحادثة ================= -->
 <section class="screen hidden" id="chatScreen">
   <div class="chat-head">
     <button class="icon-btn" id="backBtn" aria-label="رجوع">›</button>
@@ -277,9 +268,8 @@ button:focus-visible{outline:2px solid #ff9db0;outline-offset:2px}
 </div>
 
 <script>
-/* ====== الإعدادات والمفتاح ====== */
 const GROQ_KEY = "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";
-const VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+const VISION_MODEL = "qwen/qwen3.8-27b";
 const TEXT_MODEL = "openai/gpt-oss-120b";
 
 const $=id=>document.getElementById(id);
@@ -293,7 +283,6 @@ const attachPreview=$('attachPreview'),attachImg=$('attachImg'),removeAttach=$('
 const personaPill=$('personaPill');
 const overlay=$('overlay'),sheet=$('sheet');
 
-/* ====== الحالة ====== */
 let history=[],mode='مساعد',voiceOn=false,busy=false,session=0;
 let attachedImage=null, attachedText=null;
 let memory={name:'',city:'',likes:''};
@@ -302,7 +291,6 @@ let currentConvId=null;
 let theme=localStorage.getItem('zaeem_theme')||'dark';
 let imageStyle=localStorage.getItem('zaeem_imgstyle')||'realistic';
 
-/* ====== الشخصيات ====== */
 const PERSONAS={
   'مساعد':'أنت زعيم AI، مساعد عربي ذكي وودود وعملي. أجب بالعربية الفصحى المبسطة، بوضوح واختصار وبأسلوب سلس.',
   'معلم':'أنت معلم صبور ومبسّط. اشرح المفاهيم خطوة بخطوة بأمثلة عملية.',
@@ -311,31 +299,16 @@ const PERSONAS={
   'مستشار':'أنت مستشار حكيم. اسأل عن التفاصيل ثم قدّم نصائح عملية متوازنة.',
   'طبيب':'أنت طبيب عام. قدّم إرشادات صحية عامة، وحذّر دائماً من أن التشخيص النهائي يحتاج طبيباً.'
 };
-
-/* ====== الأنماط والأساليب ====== */
-const IMG_STYLES={
-  realistic:'واقعي فوتوغرافي',
-  anime:'أنمي ياباني',
-  '3d':'ثلاثي الأبعاد',
-  cartoon:'كرتون',
-  oil:'رسم زيتي',
-  watercolor:'ألوان مائية'
-};
+const IMG_STYLES={realistic:'واقعي فوتوغرافي',anime:'أنمي ياباني','3d':'ثلاثي الأبعاد',cartoon:'كرتون',oil:'رسم زيتي',watercolor:'ألوان مائية'};
 const THEME_MODES={dark:'ليلي',light:'نهاري'};
 
-/* ====== الثيم ====== */
 function applyTheme(){
   document.body.classList.toggle('light',theme==='light');
   $('themeBtn').querySelector('use').setAttribute('href',theme==='light'?'#bellI':'#moonI');
 }
 applyTheme();
-$('themeBtn').onclick=()=>{
-  theme=theme==='light'?'dark':'light';
-  localStorage.setItem('zaeem_theme',theme);
-  applyTheme();
-};
+$('themeBtn').onclick=()=>{theme=theme==='light'?'dark':'light';localStorage.setItem('zaeem_theme',theme);applyTheme()};
 
-/* ====== الذاكرة ====== */
 function loadMemory(){try{memory=JSON.parse(localStorage.getItem('zaeem_memory')||'{}')}catch{}}
 function saveMemory(){try{localStorage.setItem('zaeem_memory',JSON.stringify(memory))}catch{}}
 function memoryContext(){
@@ -354,7 +327,6 @@ function extractMemory(q){
 loadMemory();
 if(memory.name)$('homeGreet').textContent='يا '+memory.name;
 
-/* ====== المحادثات المتعددة ====== */
 function loadConversations(){
   try{conversations=JSON.parse(localStorage.getItem('zaeem_convs')||'[]')}catch{}
   if(!conversations.length){
@@ -379,27 +351,20 @@ function saveConversations(){
 function newConversation(){
   currentConvId='c'+Date.now();
   conversations.unshift({id:currentConvId,title:'محادثة جديدة',messages:[],ts:Date.now()});
-  history=[];
-  saveConversations();
+  history=[];saveConversations();
   all('.msg').forEach(m=>m.remove());
-  chatHero.style.display='';
-  quickBtns.style.display='';
+  chatHero.style.display='';quickBtns.style.display='';
 }
 function switchConversation(id){
   currentConvId=id;
   const c=conversations.find(x=>x.id===id);
   history=c?c.messages:[];
   all('.msg').forEach(m=>m.remove());
-  chatHero.style.display='none';
-  quickBtns.style.display='none';
-  history.forEach(m=>{
-    if(m.role==='user')addUser(m.content);
-    else addBot(m.content,false);
-  });
+  chatHero.style.display='none';quickBtns.style.display='none';
+  history.forEach(m=>{if(m.role==='user')addUser(m.content);else addBot(m.content,false)});
   closeSheet();
 }
 
-/* ====== الصوت ====== */
 const synth=window.speechSynthesis;
 function speak(text){
   if(!synth)return;
@@ -407,20 +372,15 @@ function speak(text){
   const clean=text.replace(/```[\s\S]*?```/g,' الكود مكتوب على الشاشة. ').replace(/[*#_`|>]/g,'');
   const voice=synth.getVoices().find(v=>v.lang.startsWith('ar'));
   (clean.match(/[^.!؟\n]{1,180}[.!؟\n]?/g)||[]).forEach(part=>{
-    const u=new SpeechSynthesisUtterance(part);
-    u.lang='ar-SA';
-    if(voice)u.voice=voice;
-    synth.speak(u);
+    const u=new SpeechSynthesisUtterance(part);u.lang='ar-SA';
+    if(voice)u.voice=voice;synth.speak(u);
   });
 }
 voiceBtn.onclick=()=>{
-  voiceOn=!voiceOn;
-  voiceBtn.classList.toggle('on',voiceOn);
-  voiceBtn.setAttribute('aria-pressed',voiceOn);
+  voiceOn=!voiceOn;voiceBtn.classList.toggle('on',voiceOn);voiceBtn.setAttribute('aria-pressed',voiceOn);
   if(!voiceOn&&synth)synth.cancel();
 };
 
-/* ====== Markdown ====== */
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function mdToHtml(md){
   let html=escapeHtml(md);
@@ -447,69 +407,42 @@ function mdToHtml(md){
   return html;
 }
 
-/* ====== عناصر الرسائل ====== */
 function hideHero(){chatHero.style.display='none';quickBtns.style.display='none'}
 function addUser(text,imgUrl){
   hideHero();
-  const el=document.createElement('div');
-  el.className='msg user';
-  if(imgUrl){
-    const img=document.createElement('img');
-    img.src=imgUrl;img.alt='صورة';img.style.maxHeight='240px';img.style.objectFit='cover';
-    el.appendChild(img);
-  }
-  const p=document.createElement('div');
-  p.textContent=text;
-  el.appendChild(p);
-  chat.appendChild(el);
-  chat.scrollTop=chat.scrollHeight;
+  const el=document.createElement('div');el.className='msg user';
+  if(imgUrl){const img=document.createElement('img');img.src=imgUrl;img.alt='صورة';img.style.maxHeight='240px';img.style.objectFit='cover';el.appendChild(img)}
+  const p=document.createElement('div');p.textContent=text;el.appendChild(p);
+  chat.appendChild(el);chat.scrollTop=chat.scrollHeight;
 }
 function addBot(text,isStreaming=false){
   hideHero();
-  const el=document.createElement('div');
-  el.className='msg bot';
-  const content=document.createElement('div');
-  content.className='msg-content';
-  if(isStreaming){content.textContent=text}
-  else{content.innerHTML=mdToHtml(text)}
+  const el=document.createElement('div');el.className='msg bot';
+  const content=document.createElement('div');content.className='msg-content';
+  if(isStreaming){content.textContent=text}else{content.innerHTML=mdToHtml(text)}
   el.appendChild(content);
   if(!isStreaming){
-    const actions=document.createElement('div');
-    actions.className='msg-actions';
-    const copyBtn=document.createElement('button');
-    copyBtn.innerHTML='📋 نسخ';
+    const actions=document.createElement('div');actions.className='msg-actions';
+    const copyBtn=document.createElement('button');copyBtn.innerHTML='📋 نسخ';
     copyBtn.onclick=()=>{navigator.clipboard?.writeText(text);copyBtn.textContent='✓ تم';setTimeout(()=>copyBtn.innerHTML='📋 نسخ',1500)};
-    const speakBtn=document.createElement('button');
-    speakBtn.innerHTML='🔊 استمع';
-    speakBtn.onclick=()=>speak(text);
-    const improveBtn=document.createElement('button');
-    improveBtn.innerHTML='✨ حسّن';
+    const speakBtn=document.createElement('button');speakBtn.innerHTML='🔊 استمع';speakBtn.onclick=()=>speak(text);
+    const improveBtn=document.createElement('button');improveBtn.innerHTML='✨ حسّن';
     improveBtn.onclick=()=>send('حسّن هذا النص وأعد صياغته بأسلوب أفضل:\n\n'+text);
-    const translateBtn=document.createElement('button');
-    translateBtn.innerHTML='🌐 ترجم EN';
+    const translateBtn=document.createElement('button');translateBtn.innerHTML='🌐 ترجم EN';
     translateBtn.onclick=()=>send('ترجم هذا النص إلى الإنجليزية:\n\n'+text);
     actions.append(copyBtn,speakBtn,improveBtn,translateBtn);
     el.appendChild(actions);
   }
-  chat.appendChild(el);
-  chat.scrollTop=chat.scrollHeight;
+  chat.appendChild(el);chat.scrollTop=chat.scrollHeight;
   return {el,content};
 }
 
-/* ====== الوقت ====== */
 function timeInfo(){
   const d=new Date();
-  return {
-    time:d.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}),
-    date:d.toLocaleDateString('ar-SA',{weekday:'long',year:'numeric',month:'long',day:'numeric'})
-  };
+  return {time:d.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}),date:d.toLocaleDateString('ar-SA',{weekday:'long',year:'numeric',month:'long',day:'numeric'})};
 }
 
-/* ====== الكاميرا والملفات ====== */
-cameraBtn.onclick=()=>{
-  if(confirm('اضغط OK للكاميرا أو Cancel للمعرض')) cameraInput.click();
-  else galleryInput.click();
-};
+cameraBtn.onclick=()=>{if(confirm('اضغط OK للكاميرا أو Cancel للمعرض')) cameraInput.click();else galleryInput.click()};
 fileBtn.onclick=()=>fileInput.click();
 
 function handleImageFile(file){
@@ -517,41 +450,26 @@ function handleImageFile(file){
   if(!file.type.startsWith('image/')){alert('اختر صورة');return}
   if(file.size>4*1024*1024){alert('الصورة أكبر من 4 ميجا');return}
   const r=new FileReader();
-  r.onload=e=>{
-    attachedImage=e.target.result;
-    attachImg.src=e.target.result;
-    attachPreview.classList.remove('hidden');
-    input.placeholder='اكتب سؤالك عن الصورة...';
-    input.focus();
-  };
+  r.onload=e=>{attachedImage=e.target.result;attachImg.src=e.target.result;attachPreview.classList.remove('hidden');input.placeholder='اكتب سؤالك عن الصورة...';input.focus()};
   r.readAsDataURL(file);
 }
 cameraInput.onchange=e=>handleImageFile(e.target.files[0]);
 galleryInput.onchange=e=>handleImageFile(e.target.files[0]);
-removeAttach.onclick=()=>{
-  attachedImage=null;attachedText=null;
-  attachPreview.classList.add('hidden');
-  input.placeholder='اسألني أي شيء...';
-};
+removeAttach.onclick=()=>{attachedImage=null;attachedText=null;attachPreview.classList.add('hidden');input.placeholder='اسألني أي شيء...'};
 
 fileInput.onchange=async e=>{
-  const f=e.target.files[0];
-  if(!f)return;
+  const f=e.target.files[0];if(!f)return;
   if(f.type==='application/pdf'||f.name.endsWith('.pdf')){
-    attachedText='ملف PDF: '+f.name;
-    attachPreview.classList.remove('hidden');
+    attachedText='ملف PDF: '+f.name;attachPreview.classList.remove('hidden');
     attachImg.src='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="%237c203b"/><text x="24" y="30" font-size="20" text-anchor="middle" fill="white">PDF</text></svg>';
-    document.getElementById('attachText').textContent=attachedText;
-    return;
+    document.getElementById('attachText').textContent=attachedText;return;
   }
-  const text=await f.text();
-  attachedText=text.slice(0,8000);
+  const text=await f.text();attachedText=text.slice(0,8000);
   attachPreview.classList.remove('hidden');
   attachImg.src='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="%237c203b"/><text x="24" y="30" font-size="20" text-anchor="middle" fill="white">📄</text></svg>';
   document.getElementById('attachText').textContent=f.name+' ('+text.length+' حرف)';
 };
 
-/* ====== ويكيبديا ====== */
 async function searchWiki(query){
   try{
     const r=await fetch('https://ar.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(query));
@@ -561,7 +479,6 @@ async function searchWiki(query){
   }catch{return null}
 }
 
-/* ====== مواقيت الصلاة ====== */
 async function getPrayerTimes(){
   return new Promise((resolve,reject)=>{
     if(!navigator.geolocation)return reject(new Error('لا يوجد GPS'));
@@ -571,40 +488,30 @@ async function getPrayerTimes(){
         const d=new Date();
         const date=`${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}`;
         const r=await fetch(`https://api.aladhan.com/v1/timings/${date}?latitude=${lat}&longitude=${lng}&method=4`);
-        const j=await r.json();
-        resolve(j.data.timings);
+        const j=await r.json();resolve(j.data.timings);
       }catch(e){reject(e)}
     },err=>reject(err),{timeout:10000});
   });
 }
 
-/* ====== تذكير ====== */
 function setReminder(text,minutes){
   if(!('Notification'in window)){addBot('الإشعارات غير مدعومة في هذا المتصفح.');return}
   Notification.requestPermission().then(p=>{
     if(p!=='granted'){addBot('لم يتم السماح بالإشعارات.');return}
     addBot(`⏰ تم ضبط تذكير بعد ${minutes} دقيقة: "${text}"`);
-    setTimeout(()=>{
-      new Notification('زعيم AI — تذكير',{body:text,icon:'icon.svg'});
-    },minutes*60000);
+    setTimeout(()=>{new Notification('زعيم AI — تذكير',{body:text,icon:'icon.svg'})},minutes*60000);
   });
 }
 
-/* ====== توليد الصور بأساليب ====== */
 async function makeImage(prompt,styleKey){
   const style=IMG_STYLES[styleKey]||IMG_STYLES.realistic;
   const full=`${prompt}, ${style} style, high quality`;
   const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(full)}?width=768&height=768&nologo=true&model=flux`;
-  const img=new Image();
-  img.crossOrigin='anonymous';
-  await new Promise((res,rej)=>{
-    img.onload=res;img.onerror=rej;img.src=url;
-    setTimeout(rej,30000);
-  });
+  const img=new Image();img.crossOrigin='anonymous';
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;setTimeout(rej,30000)});
   return url;
 }
 
-/* ====== الإرسال ====== */
 async function send(q){
   q=(q||'').trim();
   if(!q&&!attachedImage&&!attachedText)return;
@@ -615,7 +522,6 @@ async function send(q){
   sendBtn.disabled=true;
   extractMemory(q);
 
-  // 1) صورة مرفقة → رؤية
   if(attachedImage){
     const img=attachedImage;attachedImage=null;
     attachPreview.classList.add('hidden');input.placeholder='اسألني أي شيء...';
@@ -629,13 +535,7 @@ async function send(q){
         method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
         body:JSON.stringify({
           model:VISION_MODEL,
-          messages:[
-            {role:'system',content:sys},
-            {role:'user',content:[
-              {type:'text',text:q||'صف لي هذه الصورة'},
-              {type:'image_url',image_url:{url:img}}
-            ]}
-          ],
+          messages:[{role:'system',content:sys},{role:'user',content:[{type:'text',text:q||'صف لي هذه الصورة'},{type:'image_url',image_url:{url:img}}]}],
           temperature:0.7,max_tokens:1200,stream:true
         })
       });
@@ -643,8 +543,7 @@ async function send(q){
       const reader=r.body.getReader();const dec=new TextDecoder();let buf='';
       while(true){
         const {done,value}=await reader.read();if(done)break;
-        buf+=dec.decode(value,{stream:true});
-        const lines=buf.split('\n');buf=lines.pop();
+        buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
         for(const line of lines){
           const t=line.trim();if(!t.startsWith('data:'))continue;
           const ds=t.slice(5).trim();if(ds==='[DONE]')continue;
@@ -670,18 +569,15 @@ async function send(q){
     return;
   }
 
-  // 2) ملف نصي مرفق
   if(attachedText){
     const text=attachedText;attachedText=null;
     attachPreview.classList.add('hidden');input.placeholder='اسألني أي شيء...';
     const prompt=(q||'لخّص هذا النص')+'\n\n'+text;
     addUser(q||'لخّص الملف المرفق');
-    // نكمل كسؤال نصي عادي
     q=prompt;
     addBot(`📄 تم تحميل الملف، جاري التحليل...`);
   }
 
-  // 3) توليد صورة
   const imgMatch=q.match(/^(ارسم|اصنع|ولد|انشئ|أرسم|اصنع لي|ولد لي|صور لي|ارسم لي|تخيل|تخيّل)\s*(.+)/i);
   if(imgMatch){
     addUser(q);
@@ -702,12 +598,7 @@ async function send(q){
       `;
       document.getElementById('styleChangeBtn').onclick=()=>{
         showSheet('<h3>اختر أسلوب الصورة</h3>'+Object.entries(IMG_STYLES).map(([k,v])=>`<div class="sheet-row" data-style="${k}"><div class="em">🎨</div><div>${v}</div></div>`).join(''));
-        all('[data-style]').forEach(b=>b.onclick=()=>{
-          imageStyle=b.dataset.style;
-          localStorage.setItem('zaeem_imgstyle',imageStyle);
-          closeSheet();
-          send('ارسم '+clean);
-        });
+        all('[data-style]').forEach(b=>b.onclick=()=>{imageStyle=b.dataset.style;localStorage.setItem('zaeem_imgstyle',imageStyle);closeSheet();send('ارسم '+clean)});
       };
       const reply=`تم رسم الصورة: "${clean}"`;
       history.push({role:'user',content:q},{role:'assistant',content:reply});
@@ -717,21 +608,12 @@ async function send(q){
     return;
   }
 
-  // 4) سؤال عن الصلاة
   if(/مواقيت الصلاة|مواقيت|الفجر|المغرب|العشاء/i.test(q)){
     addUser(q);
     const {content:bc,el:be}=addBot('🕌 جاري تحديد موقعك...');
     try{
       const times=await getPrayerTimes();
-      bc.innerHTML=`<h3>🕌 مواقيت الصلاة</h3>
-        <ul>
-          <li>الفجر: ${times.Fajr}</li>
-          <li>الشروق: ${times.Sunrise}</li>
-          <li>الظهر: ${times.Dhuhr}</li>
-          <li>العصر: ${times.Asr}</li>
-          <li>المغرب: ${times.Maghrib}</li>
-          <li>العشاء: ${times.Isha}</li>
-        </ul>`;
+      bc.innerHTML=`<h3>🕌 مواقيت الصلاة</h3><ul><li>الفجر: ${times.Fajr}</li><li>الشروق: ${times.Sunrise}</li><li>الظهر: ${times.Dhuhr}</li><li>العصر: ${times.Asr}</li><li>المغرب: ${times.Maghrib}</li><li>العشاء: ${times.Isha}</li></ul>`;
       history.push({role:'user',content:q},{role:'assistant',content:'مواقيت الصلاة: '+JSON.stringify(times)});
       saveConversations();
     }catch(e){bc.textContent='تعذر تحديد الموقع. تأكد من إذن الموقع.'}
@@ -739,19 +621,14 @@ async function send(q){
     return;
   }
 
-  // 5) تذكير
   const rem=q.match(/ذكرني\s+(.+?)\s+(?:بعد|في)\s+(\d+)\s*(دقيقة|دقائق|دقيقه|ساعة|ساعات)/);
   if(rem){
     const mins=rem[3].includes('ساعة')?parseInt(rem[2])*60:parseInt(rem[2]);
-    addUser(q);
-    setReminder(rem[1],mins);
+    addUser(q);setReminder(rem[1],mins);
     history.push({role:'user',content:q},{role:'assistant',content:'تم ضبط التذكير'});
-    saveConversations();
-    busy=false;sendBtn.disabled=false;
-    return;
+    saveConversations();busy=false;sendBtn.disabled=false;return;
   }
 
-  // 6) محادثة نصية عادية
   addUser(q);
   const {content:botContent,el:botEl}=addBot('▍',true);
   botContent.classList.add('typing');
@@ -760,105 +637,51 @@ async function send(q){
   try{
     const {time,date}=timeInfo();
     const sys=`${PERSONAS[mode]||PERSONAS['مساعد']}${memoryContext()} استخدم تنسيق Markdown عند الحاجة. الوضع الحالي: ${mode}. الوقت: ${time}، والتاريخ: ${date}. إذا سأل عن الوقت أو التاريخ فأجب مباشرة. لا تدّعِ أنك تحكم الهاتف.`;
-
-    // بحث ويكيبديا لو طلب
     let wikiCtx='';
     if(/من هو|ما هي|متى|أين|تعريف|ويكي|بحث/i.test(q)){
       const w=await searchWiki(q.replace(/من هو|ما هي|متى|أين|تعريف|ويكيبيديا/gi,'').trim());
       if(w)wikiCtx=`\n\nمعلومات من ويكيبديا عن ${w.title}: ${w.extract}`;
     }
-
     const response=await fetch("https://api.groq.com/openai/v1/chat/completions",{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
-      body:JSON.stringify({
-        model:TEXT_MODEL,
-        messages:[
-          {role:"system",content:sys},
-          ...history.slice(-10),
-          {role:"user",content:q+wikiCtx}
-        ],
-        temperature:0.7,max_tokens:1500,stream:true
-      })
+      method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
+      body:JSON.stringify({model:TEXT_MODEL,messages:[{role:"system",content:sys},...history.slice(-10),{role:"user",content:q+wikiCtx}],temperature:0.7,max_tokens:1500,stream:true})
     });
-
-    if(!response.ok){
-      const err=await response.json().catch(()=>({}));
-      throw new Error(err?.error?.message||'حدث خطأ في الاتصال.');
-    }
-
-    const reader=response.body.getReader();
-    const decoder=new TextDecoder();
-    let buffer='';
+    if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err?.error?.message||'حدث خطأ في الاتصال.')}
+    const reader=response.body.getReader();const decoder=new TextDecoder();let buffer='';
     while(true){
-      const {done,value}=await reader.read();
-      if(done)break;
-      buffer+=decoder.decode(value,{stream:true});
-      const lines=buffer.split('\n');
-      buffer=lines.pop();
+      const {done,value}=await reader.read();if(done)break;
+      buffer+=decoder.decode(value,{stream:true});const lines=buffer.split('\n');buffer=lines.pop();
       for(const line of lines){
-        const trimmed=line.trim();
-        if(!trimmed.startsWith('data:'))continue;
-        const dataStr=trimmed.slice(5).trim();
-        if(dataStr==='[DONE]')continue;
+        const trimmed=line.trim();if(!trimmed.startsWith('data:'))continue;
+        const dataStr=trimmed.slice(5).trim();if(dataStr==='[DONE]')continue;
         try{
-          const json=JSON.parse(dataStr);
-          const delta=json.choices?.[0]?.delta?.content||'';
-          if(delta){
-            fullReply+=delta;
-            if(current===session){
-              botContent.textContent=fullReply;
-              chat.scrollTop=chat.scrollHeight;
-            }
-          }
+          const json=JSON.parse(dataStr);const delta=json.choices?.[0]?.delta?.content||'';
+          if(delta){fullReply+=delta;if(current===session){botContent.textContent=fullReply;chat.scrollTop=chat.scrollHeight}}
         }catch{}
       }
     }
-
     if(current!==session)return;
-
-    if(!fullReply){
-      botEl.remove();
-    }else{
-      botContent.classList.remove('typing');
-      botContent.innerHTML=mdToHtml(fullReply);
-      const actions=document.createElement('div');
-      actions.className='msg-actions';
-      const copyBtn=document.createElement('button');
-      copyBtn.innerHTML='📋 نسخ';
+    if(!fullReply){botEl.remove()}
+    else{
+      botContent.classList.remove('typing');botContent.innerHTML=mdToHtml(fullReply);
+      const actions=document.createElement('div');actions.className='msg-actions';
+      const copyBtn=document.createElement('button');copyBtn.innerHTML='📋 نسخ';
       copyBtn.onclick=()=>{navigator.clipboard?.writeText(fullReply);copyBtn.textContent='✓ تم';setTimeout(()=>copyBtn.innerHTML='📋 نسخ',1500)};
-      const speakBtn=document.createElement('button');
-      speakBtn.innerHTML='🔊 استمع';
-      speakBtn.onclick=()=>speak(fullReply);
-      const improveBtn=document.createElement('button');
-      improveBtn.innerHTML='✨ حسّن';
-      improveBtn.onclick=()=>send('حسّن هذا النص:\n\n'+fullReply);
-      const translateBtn=document.createElement('button');
-      translateBtn.innerHTML='🌐 EN';
-      translateBtn.onclick=()=>send('ترجم إلى الإنجليزية:\n\n'+fullReply);
-      actions.append(copyBtn,speakBtn,improveBtn,translateBtn);
-      botEl.appendChild(actions);
-
+      const speakBtn=document.createElement('button');speakBtn.innerHTML='🔊 استمع';speakBtn.onclick=()=>speak(fullReply);
+      const improveBtn=document.createElement('button');improveBtn.innerHTML='✨ حسّن';improveBtn.onclick=()=>send('حسّن هذا النص:\n\n'+fullReply);
+      const translateBtn=document.createElement('button');translateBtn.innerHTML='🌐 EN';translateBtn.onclick=()=>send('ترجم إلى الإنجليزية:\n\n'+fullReply);
+      actions.append(copyBtn,speakBtn,improveBtn,translateBtn);botEl.appendChild(actions);
       history.push({role:'user',content:q},{role:'assistant',content:fullReply});
       saveConversations();
       if(voiceOn&&!chatScreen.classList.contains('hidden'))speak(fullReply);
     }
-  }catch(e){
-    if(current===session){
-      botContent.classList.remove('typing');
-      botContent.textContent='تنبيه: '+e.message;
-    }
-  }finally{
-    busy=false;
-    sendBtn.disabled=false;
-  }
+  }catch(e){if(current===session){botContent.classList.remove('typing');botContent.textContent='تنبيه: '+e.message}}
+  finally{busy=false;sendBtn.disabled=false}
 }
 
-/* ====== التنقل ====== */
 function show(el){
   [welcome,home,chatScreen].forEach(s=>s.classList.add('hidden'));
-  el.classList.remove('hidden');
-  window.scrollTo({top:0});
+  el.classList.remove('hidden');window.scrollTo({top:0});
   if(el!==chatScreen&&synth)synth.cancel();
 }
 $('startBtn').onclick=()=>show(home);
@@ -872,20 +695,10 @@ $('cardRemind').onclick=()=>{show(chatScreen);input.value='ذكرني بـ ';inp
 $('goChatRecent').onclick=()=>show(chatScreen);
 $('backBtn').onclick=()=>show(home);
 all('.recent').forEach(b=>b.onclick=()=>{show(chatScreen);send(b.dataset.q)});
-all('.tab').forEach(t=>t.onclick=()=>{
-  all('.tab').forEach(x=>x.classList.toggle('active',x===t));
-  setMode(t.dataset.persona||t.textContent);
-  show(chatScreen);
-});
+all('.tab').forEach(t=>t.onclick=()=>{all('.tab').forEach(x=>x.classList.toggle('active',x===t));setMode(t.dataset.persona||t.textContent);show(chatScreen)});
 all('[data-persona]').forEach(b=>b.onclick=()=>setMode(b.dataset.persona));
-function setMode(m){
-  mode=m;
-  personaPill.textContent=m;
-  all('[data-persona]').forEach(x=>x.classList.toggle('active',x.dataset.persona===m));
-  input.placeholder='اسألني في وضع '+m+'...';
-}
+function setMode(m){mode=m;personaPill.textContent=m;all('[data-persona]').forEach(x=>x.classList.toggle('active',x.dataset.persona===m));input.placeholder='اسألني في وضع '+m+'...'}
 
-/* ====== القائمة الجانبية ====== */
 function openSheet(){
   sheet.innerHTML=`
     <h3>القائمة</h3>
@@ -904,12 +717,7 @@ function openSheet(){
     all('[data-style]').forEach(b=>b.onclick=()=>{imageStyle=b.dataset.style;localStorage.setItem('zaeem_imgstyle',imageStyle);closeSheet()});
   };
   $('themeRow').onclick=()=>{theme=theme==='light'?'dark':'light';localStorage.setItem('zaeem_theme',theme);applyTheme();closeSheet()};
-  $('memoryRow').onclick=()=>{
-    showSheet(`<h3>🧠 الذاكرة</h3>
-      <p>الاسم: ${memory.name||'—'}</p>
-      <p>المدينة: ${memory.city||'—'}</p>
-      <p>الاهتمامات: ${memory.likes||'—'}</p>`);
-  };
+  $('memoryRow').onclick=()=>{showSheet(`<h3>🧠 الذاكرة</h3><p>الاسم: ${memory.name||'—'}</p><p>المدينة: ${memory.city||'—'}</p><p>الاهتمامات: ${memory.likes||'—'}</p>`)};
   $('clearMemRow').onclick=()=>{memory={};saveMemory();$('homeGreet').textContent='يا زعيم';closeSheet();addBot('تم مسح الذاكرة.')};
 }
 function showConversations(){
@@ -922,71 +730,36 @@ function showConversations(){
     </div>
   `).join(''));
   all('[data-switch]').forEach(b=>b.onclick=()=>switchConversation(b.dataset.switch));
-  all('[data-del]').forEach(b=>b.onclick=e=>{
-    e.stopPropagation();
-    conversations=conversations.filter(c=>c.id!==b.dataset.del);
-    if(currentConvId===b.dataset.del)newConversation();
-    saveConversations();
-    showConversations();
-  });
+  all('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();conversations=conversations.filter(c=>c.id!==b.dataset.del);if(currentConvId===b.dataset.del)newConversation();saveConversations();showConversations()});
 }
 function showSheet(html){sheet.innerHTML=html;overlay.classList.remove('hidden')}
 function closeSheet(){overlay.classList.add('hidden')}
 overlay.onclick=e=>{if(e.target===overlay)closeSheet()};
 
-/* ====== تصدير PDF ====== */
 function exportPDF(){
   let html=`<html dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma;padding:20px;line-height:1.8}h2{color:#b5233f}.u{color:#555;font-size:12px}.b{margin:10px 0;padding:10px;border-radius:8px;background:#fdf1f4}</style></head><body><h1>زعيم AI — تصدير المحادثة</h1>`;
-  history.forEach(m=>{
-    html+=`<div class="b"><div class="u">${m.role==='user'?'أنت':'زعيم'}</div><div>${mdToHtml(m.content)}</div></div>`;
-  });
+  history.forEach(m=>{html+=`<div class="b"><div class="u">${m.role==='user'?'أنت':'زعيم'}</div><div>${mdToHtml(m.content)}</div></div>`});
   html+='</body></html>';
-  const w=window.open('','_blank');
-  w.document.write(html);
-  w.document.close();
-  setTimeout(()=>w.print(),500);
+  const w=window.open('','_blank');w.document.write(html);w.document.close();setTimeout(()=>w.print(),500);
 }
 
-/* ====== الأحداث ====== */
 form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
-all('#quickBtns button').forEach(b=>b.onclick=()=>{
-  const txt=b.textContent.trim();
-  if(txt==='ارسم صورة'){input.value='ارسم لي ';input.focus();return}
-  send(txt);
-});
-$('clearBtn').onclick=()=>{
-  session++;
-  newConversation();
-  if(synth)synth.cancel();
-  attachedImage=null;attachedText=null;
-  attachPreview.classList.add('hidden');
-  input.placeholder='اسألني أي شيء...';
-};
+all('#quickBtns button').forEach(b=>b.onclick=()=>{const txt=b.textContent.trim();if(txt==='ارسم صورة'){input.value='ارسم لي ';input.focus();return}send(txt)});
+$('clearBtn').onclick=()=>{session++;newConversation();if(synth)synth.cancel();attachedImage=null;attachedText=null;attachPreview.classList.add('hidden');input.placeholder='اسألني أي شيء...'};
 $('menuBtn').onclick=openSheet;
 
-/* ====== التعرف الصوتي ====== */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
-  const rec=new SR();
-  rec.lang='ar-SA';rec.interimResults=false;rec.maxAlternatives=1;
-  mic.addEventListener('click',()=>{
-    if(synth)synth.cancel();
-    try{rec.start();mic.classList.add('listening')}catch(e){rec.stop()}
-  });
+  const rec=new SR();rec.lang='ar-SA';rec.interimResults=false;rec.maxAlternatives=1;
+  mic.addEventListener('click',()=>{if(synth)synth.cancel();try{rec.start();mic.classList.add('listening')}catch(e){rec.stop()}});
   rec.onresult=e=>send(e.results[0][0].transcript);
   rec.onerror=()=>{mic.classList.remove('listening');input.placeholder='تعذّر سماعك'};
   rec.onend=()=>mic.classList.remove('listening');
-}else{
-  mic.onclick=()=>addBot('المتصفح لا يدعم التعرف على الصوت.');
-}
+}else{mic.onclick=()=>addBot('المتصفح لا يدعم التعرف على الصوت.')}
 
-/* ====== التحميل الأولي ====== */
 loadConversations();
 const c=conversations.find(x=>x.id===currentConvId);
-if(c&&c.messages.length){
-  chatHero.style.display='none';quickBtns.style.display='none';
-  c.messages.forEach(m=>{if(m.role==='user')addUser(m.content);else addBot(m.content,false)});
-}
+if(c&&c.messages.length){chatHero.style.display='none';quickBtns.style.display='none';c.messages.forEach(m=>{if(m.role==='user')addUser(m.content);else addBot(m.content,false)})}
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
