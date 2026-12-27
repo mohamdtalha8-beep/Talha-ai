@@ -1,0 +1,8 @@
+name = "talha-ai-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Comma-separated allowed origins (update to your deployed GitHub Pages / custom domain).
+# Use "*" only for temporary testing.
+ALLOWED_ORIGINS = "https://mohamdtalha8-beep.github.io"

@@ -160,6 +160,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
+const PROXY_URL=""; // مثال: "https://talha-ai-proxy.<subdomain>.workers.dev" (بدون / في النهاية)
 let groqKey=localStorage.getItem('zaeem_groq_key')||"";
 let geminiKey=localStorage.getItem('zaeem_gemini_key')||"";
 const VISION_MODELS=["meta-llama/llama-4-scout-17b-16e-instruct","meta-llama/llama-4-maverick-17b-128e-instruct","qwen/qwen2.5-vl-72b-instruct"];
@@ -281,19 +282,32 @@ function addActions(el,text){
 
 /* Groq */
 async function callGroq(body,stream=false){
-  const key=(groqKey||localStorage.getItem('zaeem_groq_key')||'').trim();
-  if(!key)throw new Error('أدخل مفتاح Groq من القائمة أولاً.');
-  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
-    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(body)
-  });
+  const proxy=PROXY_URL.replace(/\/+$/,'');
+  let url='https://api.groq.com/openai/v1/chat/completions';
+  const headers={'Content-Type':'application/json'};
+  if(proxy){
+    url=`${proxy}/api/groq`;
+  }else{
+    const key=(groqKey||localStorage.getItem('zaeem_groq_key')||'').trim();
+    if(!key)throw new Error('أدخل مفتاح Groq من القائمة أولاً.');
+    headers['Authorization']='Bearer '+key;
+  }
+  const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body)});
   if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e?.error?.message||'خطأ')}
   return stream?r:r.json();
 }
 
 /* ====== Gemini (النسخة البسيطة اللي أرسلتها) ====== */
 async function streamGemini(q, onChunk) {
-  const key = (geminiKey || localStorage.getItem("zaeem_gemini_key") || "").trim();
-  if (!key) throw new Error("أدخل مفتاح Gemini من القائمة أولاً.");
+  const proxy=PROXY_URL.replace(/\/+$/,'');
+  let url;
+  if(proxy){
+    url=`${proxy}/api/gemini?model=gemini-2.5-flash`;
+  }else{
+    const key = (geminiKey || localStorage.getItem("zaeem_gemini_key") || "").trim();
+    if (!key) throw new Error("أدخل مفتاح Gemini من القائمة أولاً.");
+    url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+  }
 
   const contents = [
     ...history.slice(-8).map(m => ({
@@ -303,7 +317,6 @@ async function streamGemini(q, onChunk) {
     { role: "user", parts: [{ text: q }] }
   ];
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
   const r = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -352,10 +365,17 @@ async function analyzeImage(imgDataUrl,q,sys){
     }catch(e){last='Groq: '+e.message}
   }
   try{
-    const gKey=(geminiKey||localStorage.getItem('zaeem_gemini_key')||'').trim();
-    if(!gKey)throw new Error('أدخل مفتاح Gemini من القائمة أولاً.');
+    const proxy=PROXY_URL.replace(/\/+$/,'');
+    let gUrl;
+    if(proxy){
+      gUrl=`${proxy}/api/gemini?model=gemini-2.0-flash`;
+    }else{
+      const gKey=(geminiKey||localStorage.getItem('zaeem_gemini_key')||'').trim();
+      if(!gKey)throw new Error('أدخل مفتاح Gemini من القائمة أولاً.');
+      gUrl=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(gKey)}`;
+    }
     const base64=imgDataUrl.split(',')[1],mime=(imgDataUrl.match(/data:(.*?);/)||[])[1]||'image/jpeg';
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(gKey)}`,{
+    const r=await fetch(gUrl,{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:q},{inline_data:{mime_type:mime,data:base64}}]}],generationConfig:{temperature:.7,maxOutputTokens:1500}})
     });
