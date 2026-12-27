@@ -1,6 +1,19 @@
-const CACHE_PREFIX = 'zaeem-ai-';
-const CACHE = `${CACHE_PREFIX}v3`;
-const FILES = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_PREFIX = 'talha-ai-';
+const LEGACY_PREFIX = 'zaeem-ai-';
+const CACHE = `${CACHE_PREFIX}v1`;
+const FILES = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.svg',
+  './css/style.css',
+  './js/config.js',
+  './js/storage.js',
+  './js/markdown.js',
+  './js/voice.js',
+  './js/api.js',
+  './js/app.js',
+];
 
 function isCacheable(response) {
   if (!response || response.status !== 200 || response.type !== 'basic' || response.redirected) {
@@ -37,7 +50,11 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE)
+            .filter(
+              (key) =>
+                (key.startsWith(CACHE_PREFIX) && key !== CACHE) ||
+                key.startsWith(LEGACY_PREFIX)
+            )
             .map((key) => caches.delete(key))
         )
       )
@@ -54,6 +71,10 @@ self.addEventListener('fetch', (event) => {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   if (url.origin !== self.location.origin) return;
   if (url.pathname === self.location.pathname) return;
+
+  // Never cache API endpoints (e.g. Cloudflare Pages Functions /api/*)
+  const basePath = self.location.pathname.replace(/[^/]*$/, '');
+  if (url.pathname.startsWith(`${basePath}api/`)) return;
 
   const isHTML =
     request.mode === 'navigate' ||

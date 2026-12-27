@@ -1,602 +1,308 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<meta name="description" content="زعيم AI">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.svg">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<title>زعيم AI</title>
-<style>
-:root{
-  --bg:#000000;--glass:rgba(255,255,255,.04);--glass-strong:rgba(255,255,255,.08);
-  --stroke:rgba(255,255,255,.11);--text:#f5f5f5;--muted:#a1a1aa;--accent:#ffffff;
-  --ease:cubic-bezier(.22,1,.36,1);
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",-apple-system,Tahoma,sans-serif;overflow:hidden}
-button,input,textarea{font-family:inherit;color:inherit}
-button{cursor:pointer}
-svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.app{max-width:780px;height:100vh;height:100dvh;margin:auto;display:flex;flex-direction:column;background:transparent;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.hidden{display:none!important}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:transparent}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
-.brand .logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.icon{width:38px;height:38px;border-radius:50%;border:1px solid transparent;background:transparent;display:grid;place-items:center;color:var(--muted);transition:background .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease)}
-.icon:hover,.icon:active{background:var(--glass-strong);border-color:var(--stroke);color:var(--text)}
-.welcome{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px}
-.welcome h1{font-size:28px;font-weight:700;margin:0 0 20px;letter-spacing:-.2px}
-.prompts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:560px}
-.chip{border:1px solid var(--stroke);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:999px;padding:9px 15px;font-size:13px;color:var(--muted);transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease)}
-.chip:hover{background:var(--glass-strong);color:var(--text);border-color:rgba(255,255,255,.22)}
-.chat{flex:1;min-height:0;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:18px;scroll-behavior:smooth}
-.msg{max-width:100%;line-height:1.85;font-size:15px;overflow-wrap:anywhere}
-.msg.user{align-self:flex-start;max-width:82%;background:var(--glass-strong);border:1px solid var(--stroke);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:11px 16px;border-radius:20px 20px 20px 6px}
-.msg.user img{max-height:220px;border-radius:12px;display:block;margin-bottom:8px}
-.msg.bot{align-self:stretch;background:transparent;border:0;padding:2px 4px}
-.msg.bot .content p{margin:.55em 0}
-.msg.bot .content h3{margin:.7em 0 .3em;font-size:17px}
-.msg.bot .content ul,.msg.bot .content ol{margin:.45em 0;padding-inline-start:1.4em}
-.msg.bot .content code{background:var(--glass-strong);padding:.15em .45em;border-radius:6px;font-size:.9em;direction:ltr;display:inline-block}
-.msg.bot .content pre{background:rgba(255,255,255,.035);border:1px solid var(--stroke);padding:14px;border-radius:14px;overflow:auto;direction:ltr;text-align:left;margin:.6em 0}
-.msg.bot .content pre code{background:none;padding:0}
-.msg.bot .content blockquote{border-inline-start:2px solid var(--stroke);margin:.5em 0;padding-inline-start:12px;color:var(--muted)}
-.msg.bot .content a{color:#fff;text-decoration:underline}
-.msg.bot .content img{width:100%;max-width:480px;border-radius:14px;margin-top:8px;display:block;border:1px solid var(--stroke)}
-.msg-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.msg-actions button{background:transparent;border:1px solid transparent;color:var(--muted);font-size:12px;padding:4px 9px;border-radius:999px}
-.msg-actions button:hover{background:var(--glass);border-color:var(--stroke);color:var(--text)}
-.typing::after{content:'▍';animation:blink 1s steps(2) infinite;margin-inline-start:3px}
-@keyframes blink{50%{opacity:0}}
-.input-dock{padding:8px 16px 16px;background:linear-gradient(to top,#000 68%,transparent)}
-.attach-preview{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:8px 12px;border-radius:16px;border:1px solid var(--stroke);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.attach-preview img{width:42px;height:42px;object-fit:cover;border-radius:10px}
-.attach-preview span{flex:1;font-size:12px;color:var(--muted)}
-.attach-preview button{background:none;border:0;color:var(--muted);font-size:18px}
-.input-bar{display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:999px;padding:6px 8px}
-.input-bar input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:15px;padding:10px 8px}
-.input-bar input::placeholder{color:var(--muted)}
-.input-bar .side{width:38px;height:38px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--muted);flex-shrink:0}
-.input-bar .side:hover{background:var(--glass-strong);color:var(--text)}
-.input-bar .send{width:40px;height:40px;border-radius:50%;border:1px solid var(--stroke);background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;flex-shrink:0}
-.input-bar .send:disabled{opacity:.4}
-.mic.listening{background:rgba(255,255,255,.22);color:#fff;animation:pulse 1.1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,255,255,.12)}}
-.pin-screen{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
-.pin-dots{display:flex;gap:12px}
-.pin-dots span{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--stroke)}
-.pin-dots span.on{background:#fff;border-color:#fff}
-.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:228px}
-.pin-pad button{width:66px;height:66px;border-radius:50%;font-size:21px;background:var(--glass);border:1px solid var(--stroke)}
-.drawer{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;justify-content:flex-end}
-.drawer-box{width:80%;max-width:300px;height:100%;padding:18px;overflow:auto;background:rgba(10,10,10,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-inline-start:1px solid var(--stroke)}
-.drawer h3{margin:0 0 14px;font-size:16px;font-weight:700}
-.drawer-row{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:14px;font-size:14px;color:var(--muted)}
-.drawer-row:hover{background:var(--glass);color:var(--text)}
-.drawer-row .em{width:34px;height:34px;border-radius:50%;background:var(--glass);display:grid;place-items:center;font-size:16px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0c0e">
+  <meta name="description" content="Talha AI — مساعد ذكاء اصطناعي عربي سريع يدعم Gemini و Groq، المحادثات المحفوظة، الصور، الملفات، والصوت.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Talha AI — مساعد ذكاء اصطناعي عربي</title>
 </head>
 <body>
-<svg style="display:none">
-  <symbol id="menuI" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-  <symbol id="micI" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
-  <symbol id="camI" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
-  <symbol id="galleryI" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
-  <symbol id="fileI" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
-  <symbol id="soundI" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></symbol>
-  <symbol id="refreshI" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
-  <symbol id="lockI" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
-  <symbol id="arrowUpI" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
-</svg>
+  <!-- SVG Icon Sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="menuI" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="closeI" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="plusI" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="searchI" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="settingsI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="lockI" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="shieldI" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6l8-3z"/></symbol>
+    <symbol id="soundI" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="micI" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="galleryI" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+    <symbol id="camI" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="fileI" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+    <symbol id="arrowUpI" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="stopI" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="copyI" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="refreshI" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
+    <symbol id="trashI" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="editI" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="eyeI" viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="chevDownI" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="newChatI" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  </svg>
 
-<div id="pinScreen" class="pin-screen hidden">
-  <h2 style="margin:0;font-size:18px">أدخل رمز القفل</h2>
-  <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
-  <div class="pin-pad" id="pinPad"></div>
-</div>
+  <div class="shell">
+    <!-- Sidebar (Conversations + Quick Controls) -->
+    <aside class="sidebar" id="sidebar" aria-label="سجل المحادثات">
+      <div class="sidebar-head">
+        <div class="brand">
+          <img src="icon.svg" alt="Talha AI" class="brand-mark">
+          <span>Talha AI</span>
+        </div>
+        <button type="button" class="icon-btn" id="closeSidebarBtn" aria-label="إغلاق القائمة">
+          <svg class="ic"><use href="#closeI"/></svg>
+        </button>
+      </div>
 
-<div class="app">
-  <div class="topbar">
-    <div style="display:flex;align-items:center;gap:8px">
-      <button class="icon" id="menuBtn" aria-label="القائمة"><svg><use href="#menuI"/></svg></button>
-      <div class="brand"><div class="logo">Z</div><span>زعيم AI</span></div>
-    </div>
-    <div style="display:flex;gap:4px">
-      <button class="icon" id="voiceBtn" aria-label="الصوت"><svg><use href="#soundI"/></svg></button>
-      <button class="icon" id="clearBtn" aria-label="محادثة جديدة"><svg><use href="#refreshI"/></svg></button>
-      <button class="icon" id="lockBtn" aria-label="قفل"><svg><use href="#lockI"/></svg></button>
+      <button type="button" class="new-chat-btn" id="newChatBtn">
+        <svg class="ic"><use href="#plusI"/></svg>
+        <span>محادثة جديدة</span>
+      </button>
+
+      <div class="search-wrap">
+        <svg class="ic"><use href="#searchI"/></svg>
+        <input type="search" class="search-input" id="convSearch" placeholder="ابحث في المحادثات..." autocomplete="off">
+      </div>
+
+      <div class="conv-section-label">المحادثات الأخيرة</div>
+      <div class="conv-list" id="convList"></div>
+
+      <div class="sidebar-foot">
+        <button type="button" class="side-btn" id="openSettingsSideBtn">
+          <svg class="ic"><use href="#settingsI"/></svg>
+          <span>الإعدادات والمفاتيح</span>
+          <span class="status-dot" id="setupStatusDot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="side-btn" id="privateSideBtn">
+          <svg class="ic"><use href="#shieldI"/></svg>
+          <span id="privateSideLabel">محادثة خاصة</span>
+        </button>
+        <button type="button" class="side-btn" id="lockSideBtn">
+          <svg class="ic"><use href="#lockI"/></svg>
+          <span>قفل التطبيق</span>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-group">
+          <button type="button" class="icon-btn" id="menuBtn" aria-label="القائمة">
+            <svg class="ic"><use href="#menuI"/></svg>
+          </button>
+          <div class="model-select-wrap">
+            <select class="model-select" id="providerSelect" aria-label="اختيار النموذج">
+              <option value="auto">تلقائي (Gemini / Groq)</option>
+              <option value="gemini">Gemini 2.5 Flash</option>
+              <option value="groq">Groq GPT-OSS 120B</option>
+            </select>
+            <svg class="ic chev"><use href="#chevDownI"/></svg>
+          </div>
+          <span class="private-badge hidden" id="privateBadge">
+            <svg class="ic"><use href="#shieldI"/></svg>
+            <span>خاصة</span>
+          </span>
+        </div>
+
+        <div class="topbar-group">
+          <button type="button" class="icon-btn" id="voiceTopBtn" aria-label="تشغيل أو كتم الصوت">
+            <svg class="ic"><use href="#soundI"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="newChatTopBtn" aria-label="محادثة جديدة">
+            <svg class="ic"><use href="#newChatI"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="lockTopBtn" aria-label="قفل التطبيق">
+            <svg class="ic"><use href="#lockI"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="setup-banner hidden" id="setupBanner" role="status">
+        <span><strong>الإعداد مطلوب:</strong> أضف مفتاح Gemini أو Groq أو رابط Cloudflare Worker لتبدأ الدردشة.</span>
+        <button type="button" class="btn-pill btn-accent" id="setupBannerBtn">إعداد الآن</button>
+      </div>
+
+      <section class="welcome" id="welcomeScreen">
+        <img src="icon.svg" alt="" class="welcome-mark" aria-hidden="true">
+        <h1>كيف يمكنني مساعدتك اليوم؟</h1>
+        <p>اسأل أي سؤال، حلّل صورة أو ملفاً، ولّد صوراً، أو ترجم النصوص بسرعة وخصوصية.</p>
+        <div class="prompts-grid">
+          <button type="button" class="prompt-card" data-q="اشرح لي فكرة الحوسبة السحابية بأسلوب بسيط مع مثال عملي">
+            <span class="prompt-card-title">اشرح لي فكرة</span>
+            <span class="prompt-card-sub">تبسيط المفاهيم بأمثلة عملية</span>
+          </button>
+          <button type="button" class="prompt-card" data-q="اكتب لي دالة JavaScript نظيفة لترتيب مصفوفة وتصفية المكررات">
+            <span class="prompt-card-title">اكتب كوداً نظيفاً</span>
+            <span class="prompt-card-sub">مساعدة برمجية مع نسخ سريع للكود</span>
+          </button>
+          <button type="button" class="prompt-card" data-q="ارسم مدينة مستقبلية وقت الغروب بتصميم هادئ">
+            <span class="prompt-card-title">ولّد صورة</span>
+            <span class="prompt-card-sub">اكتب: ارسم... وصف المشهد</span>
+          </button>
+          <button type="button" class="prompt-card" data-q="ترجم إلى الإنجليزية: أريد بناء مشروع تقني بسيط ومفيد">
+            <span class="prompt-card-title">ترجم نصاً</span>
+            <span class="prompt-card-sub">ترجمة سريعة بين العربية والإنجليزية</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="chat-wrap hidden" id="chatWrap" aria-live="polite">
+        <div class="chat" id="chat"></div>
+      </section>
+
+      <footer class="composer-dock">
+        <div class="composer-inner">
+          <div class="attach-preview hidden" id="attachPreview">
+            <img id="attachImg" alt="معاينة الصورة المرفقة" class="hidden">
+            <span class="attach-name" id="attachName">ملف مرفق</span>
+            <button type="button" class="icon-btn" id="removeAttach" aria-label="إزالة المرفق">
+              <svg class="ic"><use href="#closeI"/></svg>
+            </button>
+          </div>
+
+          <form class="composer" id="composerForm">
+            <div class="composer-tools">
+              <button type="button" class="tool-btn" id="galleryBtn" aria-label="إرفاق صورة">
+                <svg class="ic"><use href="#galleryI"/></svg>
+              </button>
+              <button type="button" class="tool-btn" id="cameraBtn" aria-label="تصوير بالكاميرا">
+                <svg class="ic"><use href="#camI"/></svg>
+              </button>
+              <button type="button" class="tool-btn" id="fileBtn" aria-label="إرفاق ملف">
+                <svg class="ic"><use href="#fileI"/></svg>
+              </button>
+            </div>
+
+            <textarea id="promptInput" rows="1" placeholder="اكتب رسالتك هنا..." autocomplete="off"></textarea>
+
+            <button type="button" class="tool-btn" id="micBtn" aria-label="إدخال صوتي">
+              <svg class="ic"><use href="#micI"/></svg>
+            </button>
+            <button type="submit" class="send-btn" id="sendBtn" aria-label="إرسال" disabled>
+              <svg class="ic"><use href="#arrowUpI"/></svg>
+            </button>
+          </form>
+
+          <div class="composer-hint">Enter للإرسال · Shift+Enter لسطر جديد · يدعم أوامر: ارسم / ترجم / استخرج النص</div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="settingsTitle">الإعدادات والمفاتيح</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="إغلاق">
+          <svg class="ic"><use href="#closeI"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="settings-group">
+          <div class="settings-group-title">حالة الاتصال والـ API</div>
+          <div class="backend-status" id="backendStatus">جاري التحقق من الاتصال...</div>
+
+          <div class="field">
+            <div class="field-label">
+              <label for="geminiKeyInput">مفتاح Gemini API</label>
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">احصل على مفتاح</a>
+            </div>
+            <div class="input-row">
+              <input type="password" id="geminiKeyInput" class="text-input ltr" placeholder="AIza... أو AQ..." autocomplete="off">
+              <button type="button" class="icon-btn" data-toggle-vis="geminiKeyInput" aria-label="إظهار أو إخفاء">
+                <svg class="ic"><use href="#eyeI"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <label for="groqKeyInput">مفتاح Groq API</label>
+              <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">احصل على مفتاح</a>
+            </div>
+            <div class="input-row">
+              <input type="password" id="groqKeyInput" class="text-input ltr" placeholder="gsk_..." autocomplete="off">
+              <button type="button" class="icon-btn" data-toggle-vis="groqKeyInput" aria-label="إظهار أو إخفاء">
+                <svg class="ic"><use href="#eyeI"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <label for="proxyUrlInput">رابط Cloudflare Worker (اختياري)</label>
+            </div>
+            <input type="url" id="proxyUrlInput" class="text-input ltr" placeholder="https://talha-ai-proxy.example.workers.dev" autocomplete="off">
+            <span class="field-hint">تُحفظ الإعدادات محلياً على جهازك فقط. عند النشر على Cloudflare Pages يتم اكتشاف <code>/api</code> تلقائياً.</span>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title">التفضيلات</div>
+          <div class="field">
+            <label for="settingsProvider" class="field-label">النموذج الافتراضي</label>
+            <select id="settingsProvider" class="text-input">
+              <option value="auto">تلقائي (Gemini / Groq)</option>
+              <option value="gemini">Gemini 2.5 Flash</option>
+              <option value="groq">Groq GPT-OSS 120B</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ttsSelect" class="field-label">محرك النطق الصوتي</label>
+            <select id="ttsSelect" class="text-input">
+              <option value="browser">صوت المتصفح</option>
+              <option value="edge">صوت طبيعي (عبر الإنترنت)</option>
+            </select>
+          </div>
+          <label class="toggle-row">
+            <span>
+              القراءة التلقائية للردود
+              <small>تشغيل الرد الصوتي مباشرة بعد اكتمال الرسالة</small>
+            </span>
+            <input type="checkbox" id="autoSpeakToggle">
+          </label>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title">الأمان والبيانات</div>
+          <div class="toggle-row">
+            <span id="memoryInfo">لا توجد معلومات محفوظة حالياً.</span>
+            <button type="button" class="btn-pill btn-ghost" id="clearMemoryBtn">مسح الذاكرة</button>
+          </div>
+          <div class="data-actions">
+            <button type="button" class="btn-pill btn-ghost" id="pinActionBtn">تعيين رمز قفل</button>
+            <button type="button" class="btn-pill btn-danger hidden" id="removePinBtn">إلغاء القفل</button>
+            <button type="button" class="btn-pill btn-ghost" id="exportDataBtn">تصدير المحادثات</button>
+            <button type="button" class="btn-pill btn-danger" id="clearAllConvsBtn">حذف كل المحادثات</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-pill btn-accent" id="saveSettingsBtn">حفظ</button>
+      </div>
     </div>
   </div>
 
-  <section id="welcomeScreen" class="welcome">
-    <h1>بماذا يمكنني مساعدتك؟</h1>
-    <div class="prompts">
-      <button class="chip" data-q="اشرح لي الفكرة ببساطة">اشرح لي فكرة</button>
-      <button class="chip" data-q="اكتب كوداً نظيفاً">اكتب كوداً</button>
-      <button class="chip" data-q="لخّص هذا النص">لخّص نصاً</button>
-      <button class="chip" data-q="ترجم إلى الإنجليزية">ترجم</button>
-    </div>
-  </section>
-
-  <section id="chatScreen" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:0">
-    <div class="chat" id="chat" aria-live="polite"></div>
-  </section>
-
-  <div class="input-dock">
-    <div id="attachPreview" class="attach-preview hidden">
-      <img id="attachImg" alt="مرفق">
-      <span id="attachText">ملف مرفق</span>
-      <button type="button" id="removeAttach" aria-label="إزالة">✕</button>
-    </div>
-    <form class="input-bar" id="form">
-      <button type="button" class="side" id="galleryBtn" aria-label="المعرض"><svg><use href="#galleryI"/></svg></button>
-      <button type="button" class="side" id="cameraBtn" aria-label="الكاميرا"><svg><use href="#camI"/></svg></button>
-      <button type="button" class="side" id="fileBtn" aria-label="ملف"><svg><use href="#fileI"/></svg></button>
-      <input id="prompt" autocomplete="off" placeholder="اسأل أي شيء...">
-      <button type="button" class="side mic" id="mic" aria-label="تحدث"><svg><use href="#micI"/></svg></button>
-      <button type="submit" class="send" id="send" aria-label="إرسال"><svg><use href="#arrowUpI"/></svg></button>
-    </form>
+  <!-- PIN Lock Screen -->
+  <div class="pin-screen hidden" id="pinScreen" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <h2 id="pinTitle">أدخل رمز القفل</h2>
+    <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
+    <div class="pin-error" id="pinError" aria-live="polite"></div>
+    <div class="pin-pad" id="pinPad"></div>
+    <button type="button" class="btn-pill btn-ghost hidden" id="pinCancelBtn">إلغاء</button>
   </div>
-</div>
 
-<div class="drawer hidden" id="drawer">
-  <div class="drawer-box">
-    <h3>القائمة</h3>
-    <div class="drawer-row" id="geminiKeyBtn"><div class="em">🔑</div>مفتاح Gemini API</div>
-    <div class="drawer-row" id="groqKeyBtn"><div class="em">🔑</div>مفتاح Groq API</div>
-    <div class="drawer-row" id="privateBtn"><div class="em">🔒</div>وضع المحادثة الخاصة</div>
-    <div class="drawer-row" id="ttsBtn"><div class="em">🔊</div>الصوت: <span id="ttsLabel">المتصفح</span></div>
-    <div class="drawer-row" id="clearMemRow"><div class="em">🗑️</div>مسح الذاكرة</div>
-  </div>
-</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<input type="file" id="galleryInput" accept="image/*" class="hidden">
-<input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
-<input type="file" id="fileInput" accept=".txt,.md,.pdf,.csv,.json,application/pdf,text/plain" class="hidden">
+  <!-- Hidden File Inputs -->
+  <input type="file" id="galleryInput" accept="image/*" class="hidden">
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
+  <input type="file" id="fileInput" accept=".txt,.md,.csv,.json,text/plain" class="hidden">
 
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script>
-const PROXY_URL=""; // مثال: "https://talha-ai-proxy.<subdomain>.workers.dev" (بدون / في النهاية)
-let groqKey=localStorage.getItem('zaeem_groq_key')||"";
-let geminiKey=localStorage.getItem('zaeem_gemini_key')||"";
-const VISION_MODELS=["meta-llama/llama-4-scout-17b-16e-instruct","meta-llama/llama-4-maverick-17b-128e-instruct","qwen/qwen2.5-vl-72b-instruct"];
-const TEXT_MODEL="openai/gpt-oss-120b";
-
-const $=id=>document.getElementById(id),all=s=>document.querySelectorAll(s);
-const welcomeScreen=$('welcomeScreen'),chatScreen=$('chatScreen'),chat=$('chat');
-const form=$('form'),input=$('prompt'),sendBtn=$('send'),mic=$('mic');
-const galleryInput=$('galleryInput'),cameraInput=$('cameraInput'),fileInput=$('fileInput');
-const attachPreview=$('attachPreview'),attachImg=$('attachImg'),removeAttach=$('removeAttach');
-const pinScreen=$('pinScreen'),pinDots=$('pinDots'),pinPad=$('pinPad'),drawer=$('drawer');
-
-let history=[],voiceOn=true,busy=false,session=0,attachedImage=null,attachedText=null;
-let memory={},conversations=[],currentConvId=null,privateMode=false;
-let ttsEngine=localStorage.getItem('zaeem_tts')||'browser';
-let lockPin=localStorage.getItem('zaeem_pin')||'';
-const TTS_ENGINES={browser:'المتصفح',edge:'بشري'};
-$('ttsLabel').textContent=TTS_ENGINES[ttsEngine]||ttsEngine;
-
-/* القفل */
-let pinBuffer='';
-function showLock(){
-  if(!lockPin)return;
-  pinScreen.classList.remove('hidden');pinBuffer='';renderDots();pinPad.innerHTML='';
-  [1,2,3,4,5,6,7,8,9,'C',0,'⌫'].forEach(v=>{
-    const b=document.createElement('button');b.textContent=v;
-    b.onclick=()=>{
-      if(v==='C')pinBuffer='';else if(v==='⌫')pinBuffer=pinBuffer.slice(0,-1);else if(pinBuffer.length<4)pinBuffer+=v;
-      renderDots();
-      if(pinBuffer.length===4){if(pinBuffer===lockPin)pinScreen.classList.add('hidden');else{pinBuffer='';renderDots()}}
-    };
-    pinPad.appendChild(b);
-  });
-}
-function renderDots(){all('#pinDots span').forEach((d,i)=>d.classList.toggle('on',i<pinBuffer.length))}
-$('lockBtn').onclick=()=>{
-  if(lockPin)showLock();
-  else{const v=prompt('أدخل رمز PIN (4 أرقام):');if(/^\d{4}$/.test(v||'')){lockPin=v;localStorage.setItem('zaeem_pin',v)}}
-};
-
-/* الذاكرة */
-try{memory=JSON.parse(localStorage.getItem('zaeem_memory')||'{}')}catch{}
-function saveMemory(){localStorage.setItem('zaeem_memory',JSON.stringify(memory))}
-function memoryContext(){return memory.name?'\nاسم المستخدم: '+memory.name:''}
-function extractMemory(q){const n=q.match(/(?:اسمي|أنا|انا)\s+([\u0600-\u06FFa-zA-Z]{2,20})/);if(n){memory.name=n[1];saveMemory()}}
-
-/* المحادثات */
-try{conversations=JSON.parse(localStorage.getItem('zaeem_convs')||'[]')}catch{}
-if(!conversations.length){currentConvId='c'+Date.now();conversations=[{id:currentConvId,messages:[],ts:Date.now()}]}
-else{currentConvId=localStorage.getItem('zaeem_current')||conversations[0].id;history=conversations.find(c=>c.id===currentConvId)?.messages||[]}
-function saveConversations(){
-  if(privateMode)return;
-  const c=conversations.find(x=>x.id===currentConvId);
-  if(c){c.messages=history;c.ts=Date.now()}
-  localStorage.setItem('zaeem_convs',JSON.stringify(conversations));
-  localStorage.setItem('zaeem_current',currentConvId);
-}
-
-/* الصوت */
-const synth=window.speechSynthesis;
-function stopAllAudio(){if(synth)synth.cancel();document.querySelectorAll('audio').forEach(a=>a.pause())}
-async function speak(text){
-  stopAllAudio();
-  const clean=text.replace(/```[\s\S]*?```/g,' الكود مكتوب على الشاشة. ').replace(/[*#_`|>]/g,'').trim();
-  if(!clean)return;
-  if(ttsEngine==='edge'){
-    try{
-      for(const chunk of clean.match(/[^.!؟\n]{1,160}[.!؟\n]?/g)||[clean]){
-        const r=await fetch('https://api.streamelements.com/kappa/v2/speech?voice=ar-EG-AmiraNeural&text='+encodeURIComponent(chunk));
-        const a=new Audio(URL.createObjectURL(await r.blob()));await a.play();await new Promise(res=>a.onended=res);
-      }
-      return;
-    }catch{}
-  }
-  if(!synth)return;
-  const v=synth.getVoices().find(x=>x.lang.startsWith('ar'));
-  (clean.match(/[^.!؟\n]{1,180}[.!؟\n]?/g)||[]).forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang='ar-SA';if(v)u.voice=v;synth.speak(u)});
-}
-$('voiceBtn').onclick=()=>{voiceOn=!voiceOn;$('voiceBtn').style.opacity=voiceOn?'1':'.4';if(!voiceOn)stopAllAudio()};
-
-/* Markdown */
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function mdToHtml(md){
-  let html=escapeHtml(md);
-  html=html.replace(/```(\w+)?\n([\s\S]*?)```/g,(m,l,c)=>`<pre><code>${c.trim()}</code></pre>`);
-  html=html.replace(/`([^`]+)`/g,'<code>$1</code>');
-  html=html.replace(/^#{1,3} (.*)$/gm,'<h3>$1</h3>');
-  html=html.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
-  html=html.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,'<a href="$2" target="_blank">$1</a>');
-  html=html.replace(/(?:^|\n)((?:\s*[-*] .+(?:\n|$))+)/g,(m,b)=>`\n<ul>${b.trim().split('\n').map(l=>`<li>${l.replace(/^\s*[-*] /,'')}</li>`).join('')}</ul>`);
-  html=html.replace(/(?:^|\n)((?:\s*\d+\. .+(?:\n|$))+)/g,(m,b)=>`\n<ol>${b.trim().split('\n').map(l=>`<li>${l.replace(/^\s*\d+\. /,'')}</li>`).join('')}</ol>`);
-  return html.split(/\n{2,}/).map(p=>/^<(pre|h3|ul|ol)/.test(p.trim())?p:`<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
-}
-
-/* الرسائل */
-function showChat(){welcomeScreen.classList.add('hidden');chatScreen.classList.remove('hidden')}
-function addUser(text,imgUrl){
-  showChat();
-  const el=document.createElement('div');el.className='msg user';
-  if(imgUrl){const i=document.createElement('img');i.src=imgUrl;el.appendChild(i)}
-  const p=document.createElement('div');p.textContent=text;el.appendChild(p);
-  chat.appendChild(el);chat.scrollTop=chat.scrollHeight;
-}
-function addBot(text,stream=false){
-  showChat();
-  const el=document.createElement('div');el.className='msg bot';
-  const c=document.createElement('div');c.className='content';
-  if(stream)c.textContent=text;else c.innerHTML=mdToHtml(text);
-  el.appendChild(c);chat.appendChild(el);chat.scrollTop=chat.scrollHeight;
-  return{el,content:c};
-}
-function addActions(el,text){
-  const a=document.createElement('div');a.className='msg-actions';
-  const cp=document.createElement('button');cp.textContent='نسخ';
-  cp.onclick=()=>{navigator.clipboard?.writeText(text);cp.textContent='تم';setTimeout(()=>cp.textContent='نسخ',1400)};
-  const sp=document.createElement('button');sp.textContent='استمع';sp.onclick=()=>speak(text);
-  a.append(cp,sp);el.appendChild(a);
-}
-
-/* Groq */
-async function callGroq(body,stream=false){
-  const proxy=PROXY_URL.replace(/\/+$/,'');
-  let url='https://api.groq.com/openai/v1/chat/completions';
-  const headers={'Content-Type':'application/json'};
-  if(proxy){
-    url=`${proxy}/api/groq`;
-  }else{
-    const key=(groqKey||localStorage.getItem('zaeem_groq_key')||'').trim();
-    if(!key)throw new Error('أدخل مفتاح Groq من القائمة أولاً.');
-    headers['Authorization']='Bearer '+key;
-  }
-  const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body)});
-  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e?.error?.message||'خطأ')}
-  return stream?r:r.json();
-}
-
-/* ====== Gemini (النسخة البسيطة اللي أرسلتها) ====== */
-async function streamGemini(q, onChunk) {
-  const proxy=PROXY_URL.replace(/\/+$/,'');
-  let url;
-  if(proxy){
-    url=`${proxy}/api/gemini?model=gemini-2.5-flash`;
-  }else{
-    const key = (geminiKey || localStorage.getItem("zaeem_gemini_key") || "").trim();
-    if (!key) throw new Error("أدخل مفتاح Gemini من القائمة أولاً.");
-    url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
-  }
-
-  const contents = [
-    ...history.slice(-8).map(m => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: m.content }]
-    })),
-    { role: "user", parts: [{ text: q }] }
-  ];
-
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents,
-      generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
-    })
-  });
-
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    throw new Error(data?.error?.message || `HTTP ${r.status}`);
-  }
-
-  const text = (data.candidates?.[0]?.content?.parts || [])
-    .map(p => p.text || "")
-    .join("")
-    .trim();
-
-  if (!text) throw new Error("لم يرجّع Gemini نصاً.");
-  onChunk(text);
-  return text;
-}
-
-/* ضغط الصور */
-function compressImage(dataUrl,max=1024){
-  return new Promise(res=>{
-    const img=new Image();
-    img.onload=()=>{
-      let w=img.width,h=img.height;
-      if(w>max||h>max){if(w>h){h=Math.round(h*max/w);w=max}else{w=Math.round(w*max/h);h=max}}
-      const c=document.createElement('canvas');c.width=w;c.height=h;
-      c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',.8));
-    };
-    img.onerror=()=>res(dataUrl);img.src=dataUrl;
-  });
-}
-
-/* تحليل الصورة */
-async function analyzeImage(imgDataUrl,q,sys){
-  let last='';
-  for(const model of VISION_MODELS){
-    try{
-      const j=await callGroq({model,messages:[{role:'system',content:sys},{role:'user',content:[{type:'text',text:q},{type:'image_url',image_url:{url:imgDataUrl}}]}],temperature:.7,max_tokens:1500});
-      const t=j.choices?.[0]?.message?.content||'';if(t.trim())return t;
-    }catch(e){last='Groq: '+e.message}
-  }
-  try{
-    const proxy=PROXY_URL.replace(/\/+$/,'');
-    let gUrl;
-    if(proxy){
-      gUrl=`${proxy}/api/gemini?model=gemini-2.0-flash`;
-    }else{
-      const gKey=(geminiKey||localStorage.getItem('zaeem_gemini_key')||'').trim();
-      if(!gKey)throw new Error('أدخل مفتاح Gemini من القائمة أولاً.');
-      gUrl=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(gKey)}`;
-    }
-    const base64=imgDataUrl.split(',')[1],mime=(imgDataUrl.match(/data:(.*?);/)||[])[1]||'image/jpeg';
-    const r=await fetch(gUrl,{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:q},{inline_data:{mime_type:mime,data:base64}}]}],generationConfig:{temperature:.7,maxOutputTokens:1500}})
-    });
-    if(r.ok){const j=await r.json();const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(t)return t}
-    else{const e=await r.json().catch(()=>({}));last+=' | Gemini: '+(e?.error?.message||r.status)}
-  }catch(e){last+=' | Gemini: '+e.message}
-  try{
-    const r=await fetch('https://text.pollinations.ai/openai',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({model:'openai',messages:[{role:'system',content:sys},{role:'user',content:[{type:'text',text:q},{type:'image_url',image_url:{url:imgDataUrl}}]}],max_tokens:1500})
-    });
-    if(r.ok){const j=await r.json();const t=j.choices?.[0]?.message?.content||'';if(t.trim())return t}
-  }catch(e){last+=' | Pollinations: '+e.message}
-  throw new Error('تعذر تحليل الصورة. '+last);
-}
-
-/* المعرض */
-$('galleryBtn').onclick=()=>galleryInput.click();
-galleryInput.onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=ev=>{attachedImage=ev.target.result;attachImg.style.display='';attachImg.src=ev.target.result;$('attachText').textContent=f.name||'صورة';attachPreview.classList.remove('hidden');input.focus()};
-  r.readAsDataURL(f);
-};
-
-/* الكاميرا */
-$('cameraBtn').onclick=()=>cameraInput.click();
-cameraInput.onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=ev=>{attachedImage=ev.target.result;attachImg.style.display='';attachImg.src=ev.target.result;$('attachText').textContent=f.name||'صورة';attachPreview.classList.remove('hidden');input.focus()};
-  r.readAsDataURL(f);
-};
-
-/* الملف */
-$('fileBtn').onclick=()=>fileInput.click();
-fileInput.onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  const text=await f.text();attachedText=text.slice(0,8000);
-  attachImg.style.display='none';$('attachText').textContent=f.name;attachPreview.classList.remove('hidden');
-};
-
-removeAttach.onclick=()=>{attachedImage=null;attachedText=null;attachImg.style.display='';attachPreview.classList.add('hidden')};
-
-async function translateText(t,to='ar'){
-  try{const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${to==='ar'?'en|ar':'ar|en'}`);return(await r.json()).responseData?.translatedText||null}catch{return null}
-}
-async function doOCR(imgData){
-  if(!window.Tesseract)throw new Error('OCR غير محمّل');
-  const{data:{text}}=await Tesseract.recognize(imgData,'ara+eng',{logger:()=>{}});
-  return text.trim();
-}
-async function makeImage(prompt){
-  let enPrompt=prompt;
-  try{
-    const tr=await callGroq({
-      model:TEXT_MODEL,
-      messages:[
-        {role:'system',content:'You are a translator for image generation prompts. Translate the Arabic image description to English accurately, keeping all visual details. Return ONLY the English prompt, nothing else.'},
-        {role:'user',content:prompt}
-      ],
-      temperature:0.3,max_tokens:200
-    });
-    const t=(tr.choices?.[0]?.message?.content||'').trim();
-    if(t&&t.length>2&&/^[a-zA-Z]/.test(t))enPrompt=t;
-  }catch{}
-  if(enPrompt===prompt){
-    try{const tr=await translateText(prompt,'en');if(tr&&tr.length>2&&/^[a-zA-Z]/.test(tr))enPrompt=tr}catch{}
-  }
-  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(enPrompt+', realistic style, high quality, detailed')}?width=768&height=768&nologo=true&model=flux`;
-  const img=new Image();img.crossOrigin='anonymous';
-  await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;setTimeout(rej,30000)});
-  return url;
-}
-
-/* الإرسال */
-async function send(q){
-  q=(q||'').trim();if(!q&&!attachedImage&&!attachedText)return;if(busy)return;
-  busy=true;const current=session;input.value='';sendBtn.disabled=true;extractMemory(q);
-
-  if(attachedImage){
-    const raw=attachedImage;attachedImage=null;attachImg.style.display='';attachPreview.classList.add('hidden');
-    addUser(q||'حلل الصورة',raw);
-    const{content:bc,el:be}=addBot('...',true);bc.classList.add('typing');
-    try{
-      const img=await compressImage(raw,1024);
-      const res=await analyzeImage(img,q||'صف هذه الصورة وحل أي سؤال فيها',`أنت مساعد ذكي. أجب بالعربية بوضوح.${memoryContext()}`);
-      if(current!==session)return;
-      bc.classList.remove('typing');bc.innerHTML=mdToHtml(res);addActions(be,res);
-      history.push({role:'user',content:q||'حلل الصورة'},{role:'assistant',content:res});saveConversations();
-      if(voiceOn)speak(res);
-    }catch(e){if(current===session){bc.classList.remove('typing');bc.textContent='تنبيه: '+e.message}}
-    finally{busy=false;sendBtn.disabled=false}
-    return;
-  }
-
-  if(attachedText){
-    const text=attachedText;attachedText=null;attachImg.style.display='';attachPreview.classList.add('hidden');
-    addUser(q||'لخّص الملف');q=(q||'لخّص هذا النص')+'\n\n'+text;
-  }
-
-  if(/اقرأ النص|استخرج النص|ocr|اقرا النص/i.test(q)){
-    addUser(q);const{content:bc}=addBot('اختر صورة...',true);
-    const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
-    inp.onchange=async e=>{
-      const f=e.target.files?.[0];if(!f){busy=false;sendBtn.disabled=false;return}
-      const r=new FileReader();r.onload=async ev=>{
-        try{const t=await doOCR(ev.target.result);bc.innerHTML=`<pre>${escapeHtml(t||'لم يُعثر على نص')}</pre>`}
-        catch(err){bc.textContent='تنبيه: '+err.message}
-        finally{busy=false;sendBtn.disabled=false}
-      };
-      r.readAsDataURL(f);
-    };
-    inp.click();return;
-  }
-
-  const im=q.match(/^(ارسم|اصنع|ولد|انشئ|أرسم|صور لي|ارسم لي|تخيل)\s*(.+)/i);
-  if(im){
-    addUser(q);const clean=im[2].trim();
-    const{el:le,content:lc}=addBot('...',true);
-    try{
-      const url=await makeImage(clean);
-      if(current!==session){le.remove();return}
-      lc.innerHTML=`<img src="${url}" alt="${escapeHtml(clean)}">`;
-      history.push({role:'user',content:q},{role:'assistant',content:`تم توليد صورة: ${clean}`});saveConversations();
-    }catch{lc.textContent='تعذر توليد الصورة.'}
-    finally{busy=false;sendBtn.disabled=false}
-    return;
-  }
-
-  const tr=q.match(/^(?:ترجم|ترجمي)\s+(.+)/);
-  if(tr){
-    addUser(q);const{content:bc}=addBot('...',true);
-    const t=await translateText(tr[1],/إنجليزية|english/i.test(q)?'en':'ar');
-    bc.innerHTML=`<p>${escapeHtml(t||'تعذرت الترجمة')}</p>`;
-    busy=false;sendBtn.disabled=false;return;
-  }
-
-  addUser(q);
-  const{content:bc,el:be}=addBot('▍',true);bc.classList.add('typing');
-  let full='';
-  try{
-    try{
-      full=await streamGemini(q,chunk=>{
-        if(current===session){bc.textContent=chunk;chat.scrollTop=chat.scrollHeight}
-      });
-    }catch(eGem){
-      const sys=`أنت مساعد ذكي عملي وواضح. أجب بنفس لغة المستخدم بإيجاز ودقة.${memoryContext()} استخدم Markdown.`;
-      const r=await callGroq({model:TEXT_MODEL,messages:[{role:'system',content:sys},...history.slice(-10),{role:'user',content:q}],temperature:.7,max_tokens:1500,stream:true},true);
-      const reader=r.body.getReader(),dec=new TextDecoder();let buf='';
-      while(true){
-        const{done,value}=await reader.read();if(done)break;
-        buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
-        for(const line of lines){
-          const t=line.trim();if(!t.startsWith('data:'))continue;
-          const ds=t.slice(5).trim();if(ds==='[DONE]')continue;
-          try{const delta=JSON.parse(ds).choices?.[0]?.delta?.content||'';if(delta){full+=delta;if(current===session){bc.textContent=full;chat.scrollTop=chat.scrollHeight}}}catch{}
-        }
-      }
-    }
-    if(current!==session)return;
-    if(!full)be.remove();
-    else{
-      bc.classList.remove('typing');bc.innerHTML=mdToHtml(full);addActions(be,full);
-      history.push({role:'user',content:q},{role:'assistant',content:full});saveConversations();
-      if(voiceOn)speak(full);
-    }
-  }catch(e){if(current===session){bc.classList.remove('typing');bc.textContent='تنبيه: '+e.message}}
-  finally{busy=false;sendBtn.disabled=false}
-}
-
-$('clearBtn').onclick=()=>{session++;history=[];chat.innerHTML='';welcomeScreen.classList.remove('hidden');chatScreen.classList.add('hidden');saveConversations();stopAllAudio()};
-form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
-all('.chip').forEach(c=>c.onclick=()=>send(c.dataset.q));
-
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){
-  const rec=new SR();rec.lang='ar-SA';
-  mic.onclick=()=>{stopAllAudio();try{rec.start();mic.classList.add('listening')}catch{rec.stop()}};
-  rec.onresult=e=>send(e.results[0][0].transcript);
-  rec.onerror=()=>mic.classList.remove('listening');
-  rec.onend=()=>mic.classList.remove('listening');
-}
-
-$('menuBtn').onclick=()=>drawer.classList.remove('hidden');
-drawer.onclick=e=>{if(e.target===drawer)drawer.classList.add('hidden')};
-
-$('geminiKeyBtn').onclick=()=>{
-  const current=localStorage.getItem('zaeem_gemini_key')||geminiKey||'';
-  const v=prompt('أدخل مفتاح Gemini API الجديد (يبدأ بـ AIza أو AQ):',current);
-  if(v!==null){
-    geminiKey=v.trim();
-    if(geminiKey)localStorage.setItem('zaeem_gemini_key',geminiKey);
-    else localStorage.removeItem('zaeem_gemini_key');
-    drawer.classList.add('hidden');
-  }
-};
-
-$('groqKeyBtn').onclick=()=>{
-  const current=localStorage.getItem('zaeem_groq_key')||groqKey||'';
-  const v=prompt('أدخل مفتاح Groq API الجديد (يبدأ بـ gsk_):',current);
-  if(v!==null){
-    groqKey=v.trim();
-    if(groqKey)localStorage.setItem('zaeem_groq_key',groqKey);
-    else localStorage.removeItem('zaeem_groq_key');
-    drawer.classList.add('hidden');
-  }
-};
-
-$('privateBtn').onclick=()=>{privateMode=!privateMode;drawer.classList.add('hidden')};
-$('ttsBtn').onclick=()=>{ttsEngine=ttsEngine==='browser'?'edge':'browser';localStorage.setItem('zaeem_tts',ttsEngine);$('ttsLabel').textContent=TTS_ENGINES[ttsEngine]};
-$('clearMemRow').onclick=()=>{memory={};saveMemory();drawer.classList.add('hidden')};
-
-if(history.length){
-  showChat();
-  history.forEach(m=>{if(m.role==='user')addUser(m.content);else{const{el}=addBot(m.content,false);addActions(el,m.content)}});
-}
-
-if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-}
-</script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

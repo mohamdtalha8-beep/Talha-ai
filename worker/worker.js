@@ -110,7 +110,9 @@ async function handleGemini(request, env, url, corsHeaders) {
 
   const payload = parsed.body && typeof parsed.body === 'object' ? { ...parsed.body } : {};
   const requestedModel = (url.searchParams.get('model') || payload.model || 'gemini-2.5-flash').trim();
+  const isStream = url.searchParams.get('stream') === '1' || payload.stream === true;
   delete payload.model;
+  delete payload.stream;
 
   if (!ALLOWED_GEMINI_MODELS.has(requestedModel)) {
     return jsonResponse(
@@ -120,7 +122,8 @@ async function handleGemini(request, env, url, corsHeaders) {
     );
   }
 
-  const endpoint = `${GEMINI_BASE}/${encodeURIComponent(requestedModel)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+  const action = isStream ? 'streamGenerateContent?alt=sse&key=' : 'generateContent?key=';
+  const endpoint = `${GEMINI_BASE}/${encodeURIComponent(requestedModel)}:${action}${encodeURIComponent(env.GEMINI_API_KEY)}`;
   const upstream = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -136,7 +139,17 @@ export default {
     const corsHeaders = buildCorsHeaders(request, env);
 
     if (url.pathname === '/health' && request.method === 'GET') {
-      return jsonResponse({ ok: true }, 200, corsHeaders || {});
+      return jsonResponse(
+        {
+          ok: true,
+          providers: {
+            groq: Boolean(env.GROQ_API_KEY),
+            gemini: Boolean(env.GEMINI_API_KEY),
+          },
+        },
+        200,
+        corsHeaders || {}
+      );
     }
 
     if (!corsHeaders) {

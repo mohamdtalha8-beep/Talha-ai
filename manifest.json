@@ -1,18 +1,19 @@
 {
-  "name": "زعيم AI",
-  "short_name": "زعيم AI",
+  "name": "Talha AI",
+  "short_name": "Talha AI",
+  "description": "مساعد ذكاء اصطناعي عربي سريع مع دعم المحادثات والصور والصوت والملفات.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#10090d",
-  "theme_color": "#170b10",
+  "background_color": "#0c0c0e",
+  "theme_color": "#0c0c0e",
   "icons": [
     {
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
