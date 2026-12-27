@@ -147,6 +147,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
   <div class="drawer-box">
     <h3>القائمة</h3>
     <div class="drawer-row" id="geminiKeyBtn"><div class="em">🔑</div>مفتاح Gemini API</div>
+    <div class="drawer-row" id="groqKeyBtn"><div class="em">🔑</div>مفتاح Groq API</div>
     <div class="drawer-row" id="privateBtn"><div class="em">🔒</div>وضع المحادثة الخاصة</div>
     <div class="drawer-row" id="ttsBtn"><div class="em">🔊</div>الصوت: <span id="ttsLabel">المتصفح</span></div>
     <div class="drawer-row" id="clearMemRow"><div class="em">🗑️</div>مسح الذاكرة</div>
@@ -159,8 +160,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const GROQ_KEY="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";
-let geminiKey=localStorage.getItem('zaeem_gemini_key')||"AQ.Ab8RN6L2Z2eHM-vnYaH9FNHERI8sL6QIvC4TWdNetmk7MOtsgw";
+let groqKey=localStorage.getItem('zaeem_groq_key')||"";
+let geminiKey=localStorage.getItem('zaeem_gemini_key')||"";
 const VISION_MODELS=["meta-llama/llama-4-scout-17b-16e-instruct","meta-llama/llama-4-maverick-17b-128e-instruct","qwen/qwen2.5-vl-72b-instruct"];
 const TEXT_MODEL="openai/gpt-oss-120b";
 
@@ -280,8 +281,10 @@ function addActions(el,text){
 
 /* Groq */
 async function callGroq(body,stream=false){
+  const key=(groqKey||localStorage.getItem('zaeem_groq_key')||'').trim();
+  if(!key)throw new Error('أدخل مفتاح Groq من القائمة أولاً.');
   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
-    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},body:JSON.stringify(body)
+    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(body)
   });
   if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e?.error?.message||'خطأ')}
   return stream?r:r.json();
@@ -349,8 +352,10 @@ async function analyzeImage(imgDataUrl,q,sys){
     }catch(e){last='Groq: '+e.message}
   }
   try{
+    const gKey=(geminiKey||localStorage.getItem('zaeem_gemini_key')||'').trim();
+    if(!gKey)throw new Error('أدخل مفتاح Gemini من القائمة أولاً.');
     const base64=imgDataUrl.split(',')[1],mime=(imgDataUrl.match(/data:(.*?);/)||[])[1]||'image/jpeg';
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(gKey)}`,{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:q},{inline_data:{mime_type:mime,data:base64}}]}],generationConfig:{temperature:.7,maxOutputTokens:1500}})
     });
@@ -543,7 +548,19 @@ $('geminiKeyBtn').onclick=()=>{
   const v=prompt('أدخل مفتاح Gemini API الجديد (يبدأ بـ AIza أو AQ):',current);
   if(v!==null){
     geminiKey=v.trim();
-    localStorage.setItem('zaeem_gemini_key',geminiKey);
+    if(geminiKey)localStorage.setItem('zaeem_gemini_key',geminiKey);
+    else localStorage.removeItem('zaeem_gemini_key');
+    drawer.classList.add('hidden');
+  }
+};
+
+$('groqKeyBtn').onclick=()=>{
+  const current=localStorage.getItem('zaeem_groq_key')||groqKey||'';
+  const v=prompt('أدخل مفتاح Groq API الجديد (يبدأ بـ gsk_):',current);
+  if(v!==null){
+    groqKey=v.trim();
+    if(groqKey)localStorage.setItem('zaeem_groq_key',groqKey);
+    else localStorage.removeItem('zaeem_groq_key');
     drawer.classList.add('hidden');
   }
 };
