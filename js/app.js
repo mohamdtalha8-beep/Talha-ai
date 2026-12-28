@@ -70,6 +70,7 @@ const els = {
   backendStatus: $('backendStatus'),
   geminiKeyInput: $('geminiKeyInput'),
   groqKeyInput: $('groqKeyInput'),
+  openaiKeyInput: $('openaiKeyInput'),
   proxyUrlInput: $('proxyUrlInput'),
   settingsProvider: $('settingsProvider'),
   ttsSelect: $('ttsSelect'),
@@ -103,7 +104,7 @@ const state = {
   attachedImage: null,
   attachedText: null,
   attachedFileName: '',
-  pagesBackend: { ok: false, providers: { groq: false, gemini: false } },
+  pagesBackend: { ok: false, providers: { groq: false, gemini: false, openai: false } },
   searchQuery: '',
 };
 
@@ -334,19 +335,23 @@ function updateSetupUI() {
     const active = [];
     if (state.pagesBackend.providers.gemini) active.push('Gemini');
     if (state.pagesBackend.providers.groq) active.push('Groq');
+    if (state.pagesBackend.providers.openai) active.push('GPT');
     els.backendStatus.className = active.length ? 'backend-status ok' : 'backend-status';
     els.backendStatus.textContent = active.length
       ? `تم اكتشاف Cloudflare Pages Backend تلقائياً (${active.join(' + ')})`
       : 'تم اكتشاف Backend لكن لم يتم ضبط مفاتيح البيئة بعد.';
-  } else if (state.settings.geminiKey || state.settings.groqKey) {
+  } else {
     const local = [];
     if (state.settings.geminiKey) local.push('Gemini');
     if (state.settings.groqKey) local.push('Groq');
-    els.backendStatus.className = 'backend-status ok';
-    els.backendStatus.textContent = `يتم استخدام مفاتيحك المحلية من المتصفح (${local.join(' + ')})`;
-  } else {
-    els.backendStatus.className = 'backend-status';
-    els.backendStatus.textContent = 'لم يتم ضبط أي مفتاح API أو رابط Proxy بعد.';
+    if (state.settings.openaiKey) local.push('GPT');
+    if (local.length) {
+      els.backendStatus.className = 'backend-status ok';
+      els.backendStatus.textContent = `يتم استخدام مفاتيحك المحلية من المتصفح (${local.join(' + ')})`;
+    } else {
+      els.backendStatus.className = 'backend-status';
+      els.backendStatus.textContent = 'لم يتم ضبط أي مفتاح API أو رابط Proxy بعد.';
+    }
   }
 }
 
@@ -605,7 +610,6 @@ async function sendMessage(rawInput, { skipUserAppend = false } = {}) {
 
   const historyBefore = getActiveMessages().slice();
 
-  // Case 1: Image analysis
   if (imgRaw) {
     const userDisplay = text || 'حلل هذه الصورة';
     if (!skipUserAppend) {
@@ -652,7 +656,6 @@ async function sendMessage(rawInput, { skipUserAppend = false } = {}) {
     return;
   }
 
-  // Case 2: OCR command
   if (!docText && /(اقرأ النص|استخرج النص|اقرا النص|\bocr\b)/i.test(text)) {
     if (!skipUserAppend) els.chat.appendChild(createUserBubble(text));
     const bot = createBotBubble({ text: 'اختر صورة لاستخراج النص...', streaming: true, modelLabel: 'OCR' });
@@ -691,7 +694,6 @@ async function sendMessage(rawInput, { skipUserAppend = false } = {}) {
     return;
   }
 
-  // Case 3: Image generation command
   const imgMatch = !docText && text.match(/^(?:ارسم|اصنع|ولد|انشئ|أرسم|صور لي|ارسم لي|تخيل)\s+(.+)/i);
   if (imgMatch) {
     if (!skipUserAppend) els.chat.appendChild(createUserBubble(text));
@@ -721,7 +723,6 @@ async function sendMessage(rawInput, { skipUserAppend = false } = {}) {
     return;
   }
 
-  // Case 4: Quick translation command
   const trMatch = !docText && text.match(/^(?:ترجم|ترجمي)\s+(.+)/);
   if (trMatch) {
     if (!skipUserAppend) els.chat.appendChild(createUserBubble(text));
@@ -747,7 +748,6 @@ async function sendMessage(rawInput, { skipUserAppend = false } = {}) {
     return;
   }
 
-  // Case 5: Standard streaming chat (with optional attached document text)
   const userDisplay = text || `لخّص الملف: ${docName}`;
   const fullPrompt = docText ? `${text || 'لخّص هذا النص بوضوح:'}\n\n${docText}` : text;
 
@@ -846,10 +846,10 @@ function regenerateLast() {
   sendMessage(lastPrompt);
 }
 
-/* ==================== Settings Modal ==================== */
 function openSettings() {
   els.geminiKeyInput.value = state.settings.geminiKey;
   els.groqKeyInput.value = state.settings.groqKey;
+  els.openaiKeyInput.value = state.settings.openaiKey || '';
   els.proxyUrlInput.value = state.settings.proxyUrl;
   els.settingsProvider.value = state.settings.provider;
   els.ttsSelect.value = state.settings.tts;
@@ -870,14 +870,16 @@ function closeSettings() {
 function saveSettingsFromModal() {
   const geminiKey = els.geminiKeyInput.value.trim();
   const groqKey = els.groqKeyInput.value.trim();
+  const openaiKey = els.openaiKeyInput.value.trim();
   const proxyUrl = normalizeBaseUrl(els.proxyUrlInput.value);
   const provider = els.settingsProvider.value;
   const tts = els.ttsSelect.value;
   const autoSpeak = els.autoSpeakToggle.checked;
 
-  state.settings = { ...state.settings, geminiKey, groqKey, proxyUrl, provider, tts, autoSpeak };
+  state.settings = { ...state.settings, geminiKey, groqKey, openaiKey, proxyUrl, provider, tts, autoSpeak };
   saveSetting('geminiKey', geminiKey);
   saveSetting('groqKey', groqKey);
+  saveSetting('openaiKey', openaiKey);
   saveSetting('proxyUrl', proxyUrl);
   saveSetting('provider', provider);
   saveSetting('tts', tts);
@@ -889,8 +891,7 @@ function saveSettingsFromModal() {
   toast('تم حفظ الإعدادات');
 }
 
-/* ==================== PIN Modal ==================== */
-let pinMode = 'unlock'; // 'unlock' | 'set'
+let pinMode = 'unlock';
 let pinBuffer = '';
 
 function openPinPad(mode) {
@@ -943,7 +944,6 @@ function buildPinPad() {
   });
 }
 
-/* ==================== Event Wiring ==================== */
 els.menuBtn.onclick = toggleSidebar;
 els.closeSidebarBtn.onclick = closeSidebar;
 els.sidebarBackdrop.onclick = closeSidebar;
@@ -966,7 +966,6 @@ els.settingsModal.onclick = (e) => {
   if (e.target === els.settingsModal) closeSettings();
 };
 
-// Toggle password visibility inside settings modal
 els.settingsModal.querySelectorAll('[data-toggle-vis]').forEach((btn) => {
   btn.onclick = () => {
     const input = $(btn.dataset.toggleVis);
@@ -1044,12 +1043,10 @@ els.clearAllConvsBtn.onclick = () => {
   toast('تم مسح جميع المحادثات');
 };
 
-// Prompt chips
 document.querySelectorAll('.prompt-card').forEach((card) => {
   card.onclick = () => sendMessage(card.dataset.q);
 });
 
-// Delegated copy button for code blocks
 els.chat.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-copy-code]');
   if (!btn) return;
@@ -1062,7 +1059,6 @@ els.chat.addEventListener('click', async (e) => {
   }
 });
 
-// Composer
 els.prompt.addEventListener('input', () => {
   autoResizeTextarea();
   updateSendButton();
@@ -1082,7 +1078,6 @@ els.form.addEventListener('submit', (e) => {
   }
 });
 
-// Attachments
 els.galleryBtn.onclick = () => els.galleryInput.click();
 els.cameraBtn.onclick = () => els.cameraInput.click();
 els.fileBtn.onclick = () => els.fileInput.click();
@@ -1109,7 +1104,6 @@ els.fileInput.onchange = async (e) => {
 };
 els.removeAttach.onclick = clearAttachment;
 
-// Speech Recognition
 const recognizer = createSpeechRecognizer({
   onResult: (transcript) => sendMessage(transcript),
   onStateChange: (listening) => els.micBtn.classList.toggle('listening', listening),
@@ -1120,14 +1114,12 @@ if (recognizer) {
   els.micBtn.classList.add('hidden');
 }
 
-// Escape closes modals
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !els.settingsModal.classList.contains('hidden')) {
     closeSettings();
   }
 });
 
-/* ==================== Bootstrap ==================== */
 function init() {
   buildPinPad();
 
