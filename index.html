@@ -4,24 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0c0c0e">
-  <meta name="description" content="Talha AI — مساعد ذكاء اصطناعي عربي سريع يدعم Gemini و Groq، المحادثات المحفوظة، الصور، الملفات، والصوت.">
+  <meta name="description" content="Talha AI — مساعدك الذكي العربي">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="css/style.css">
-  <title>Talha AI — مساعد ذكاء اصطناعي عربي</title>
+
+  <title>Talha AI — مساعدك الذكي</title>
 </head>
+
 <body>
-  <!-- SVG Icon Sprite -->
+
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
     <symbol id="menuI" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="closeI" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
     <symbol id="plusI" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="searchI" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
-    <symbol id="settingsI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="settingsI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
     <symbol id="lockI" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="shieldI" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6l8-3z"/></symbol>
     <symbol id="soundI" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
@@ -41,13 +48,15 @@
   </svg>
 
   <div class="shell">
-    <!-- Sidebar (Conversations + Quick Controls) -->
+
     <aside class="sidebar" id="sidebar" aria-label="سجل المحادثات">
+
       <div class="sidebar-head">
         <div class="brand">
           <img src="icon.svg" alt="Talha AI" class="brand-mark">
           <span>Talha AI</span>
         </div>
+
         <button type="button" class="icon-btn" id="closeSidebarBtn" aria-label="إغلاق القائمة">
           <svg class="ic"><use href="#closeI"/></svg>
         </button>
@@ -67,83 +76,110 @@
       <div class="conv-list" id="convList"></div>
 
       <div class="sidebar-foot">
+
         <button type="button" class="side-btn" id="openSettingsSideBtn">
           <svg class="ic"><use href="#settingsI"/></svg>
           <span>الإعدادات والمفاتيح</span>
           <span class="status-dot" id="setupStatusDot" aria-hidden="true"></span>
         </button>
+
         <button type="button" class="side-btn" id="privateSideBtn">
           <svg class="ic"><use href="#shieldI"/></svg>
           <span id="privateSideLabel">محادثة خاصة</span>
         </button>
+
         <button type="button" class="side-btn" id="lockSideBtn">
           <svg class="ic"><use href="#lockI"/></svg>
           <span>قفل التطبيق</span>
         </button>
+
       </div>
     </aside>
+
     <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
 
-    <!-- Main Workspace -->
     <main class="main">
+
       <header class="topbar">
+
         <div class="topbar-group">
+
           <button type="button" class="icon-btn" id="menuBtn" aria-label="القائمة">
             <svg class="ic"><use href="#menuI"/></svg>
           </button>
+
           <div class="model-select-wrap">
             <select class="model-select" id="providerSelect" aria-label="اختيار النموذج">
-              <option value="auto">تلقائي (Gemini / Groq)</option>
+              <option value="auto">تلقائي (Gemini / Groq / GPT)</option>
               <option value="gemini">Gemini 2.5 Flash</option>
               <option value="groq">Groq GPT-OSS 120B</option>
+              <option value="gpt">GPT-4o mini</option>
             </select>
             <svg class="ic chev"><use href="#chevDownI"/></svg>
           </div>
+
           <span class="private-badge hidden" id="privateBadge">
             <svg class="ic"><use href="#shieldI"/></svg>
             <span>خاصة</span>
           </span>
+
         </div>
 
         <div class="topbar-group">
+
           <button type="button" class="icon-btn" id="voiceTopBtn" aria-label="تشغيل أو كتم الصوت">
             <svg class="ic"><use href="#soundI"/></svg>
           </button>
+
           <button type="button" class="icon-btn" id="newChatTopBtn" aria-label="محادثة جديدة">
             <svg class="ic"><use href="#newChatI"/></svg>
           </button>
+
           <button type="button" class="icon-btn" id="lockTopBtn" aria-label="قفل التطبيق">
             <svg class="ic"><use href="#lockI"/></svg>
           </button>
+
         </div>
       </header>
 
       <div class="setup-banner hidden" id="setupBanner" role="status">
-        <span><strong>الإعداد مطلوب:</strong> أضف مفتاح Gemini أو Groq أو رابط Cloudflare Worker لتبدأ الدردشة.</span>
+        <span><strong>الإعداد مطلوب:</strong> أضف مفتاح Gemini أو Groq أو GPT أو رابط Cloudflare Worker لتبدأ الدردشة.</span>
         <button type="button" class="btn-pill btn-accent" id="setupBannerBtn">إعداد الآن</button>
       </div>
 
       <section class="welcome" id="welcomeScreen">
+
         <img src="icon.svg" alt="" class="welcome-mark" aria-hidden="true">
-        <h1>كيف يمكنني مساعدتك اليوم؟</h1>
-        <p>اسأل أي سؤال، حلّل صورة أو ملفاً، ولّد صوراً، أو ترجم النصوص بسرعة وخصوصية.</p>
+
+        <h1>مرحباً بك في Talha AI</h1>
+
+        <p>
+          مساعدك الذكي، جاهز لمساعدتك في كل شيء.
+          اسأل، تعلّم، ابتكر، وحلّل أفكارك.
+        </p>
+
         <div class="prompts-grid">
+
           <button type="button" class="prompt-card" data-q="اشرح لي فكرة الحوسبة السحابية بأسلوب بسيط مع مثال عملي">
             <span class="prompt-card-title">اشرح لي فكرة</span>
             <span class="prompt-card-sub">تبسيط المفاهيم بأمثلة عملية</span>
           </button>
+
           <button type="button" class="prompt-card" data-q="اكتب لي دالة JavaScript نظيفة لترتيب مصفوفة وتصفية المكررات">
             <span class="prompt-card-title">اكتب كوداً نظيفاً</span>
-            <span class="prompt-card-sub">مساعدة برمجية مع نسخ سريع للكود</span>
+            <span class="prompt-card-sub">مساعدة برمجية واحترافية</span>
           </button>
+
           <button type="button" class="prompt-card" data-q="ارسم مدينة مستقبلية وقت الغروب بتصميم هادئ">
             <span class="prompt-card-title">ولّد صورة</span>
-            <span class="prompt-card-sub">اكتب: ارسم... وصف المشهد</span>
+            <span class="prompt-card-sub">حوّل أفكارك إلى صور</span>
           </button>
+
           <button type="button" class="prompt-card" data-q="ترجم إلى الإنجليزية: أريد بناء مشروع تقني بسيط ومفيد">
             <span class="prompt-card-title">ترجم نصاً</span>
-            <span class="prompt-card-sub">ترجمة سريعة بين العربية والإنجليزية</span>
+            <span class="prompt-card-sub">ترجمة سريعة ودقيقة</span>
           </button>
+
         </div>
       </section>
 
@@ -152,26 +188,34 @@
       </section>
 
       <footer class="composer-dock">
+
         <div class="composer-inner">
+
           <div class="attach-preview hidden" id="attachPreview">
             <img id="attachImg" alt="معاينة الصورة المرفقة" class="hidden">
             <span class="attach-name" id="attachName">ملف مرفق</span>
+
             <button type="button" class="icon-btn" id="removeAttach" aria-label="إزالة المرفق">
               <svg class="ic"><use href="#closeI"/></svg>
             </button>
           </div>
 
           <form class="composer" id="composerForm">
+
             <div class="composer-tools">
+
               <button type="button" class="tool-btn" id="galleryBtn" aria-label="إرفاق صورة">
                 <svg class="ic"><use href="#galleryI"/></svg>
               </button>
+
               <button type="button" class="tool-btn" id="cameraBtn" aria-label="تصوير بالكاميرا">
                 <svg class="ic"><use href="#camI"/></svg>
               </button>
+
               <button type="button" class="tool-btn" id="fileBtn" aria-label="إرفاق ملف">
                 <svg class="ic"><use href="#fileI"/></svg>
               </button>
+
             </div>
 
             <textarea id="promptInput" rows="1" placeholder="اكتب رسالتك هنا..." autocomplete="off"></textarea>
@@ -179,84 +223,136 @@
             <button type="button" class="tool-btn" id="micBtn" aria-label="إدخال صوتي">
               <svg class="ic"><use href="#micI"/></svg>
             </button>
+
             <button type="submit" class="send-btn" id="sendBtn" aria-label="إرسال" disabled>
               <svg class="ic"><use href="#arrowUpI"/></svg>
             </button>
+
           </form>
 
-          <div class="composer-hint">Enter للإرسال · Shift+Enter لسطر جديد · يدعم أوامر: ارسم / ترجم / استخرج النص</div>
+          <div class="composer-hint">
+            Enter للإرسال · Shift+Enter لسطر جديد
+          </div>
+
         </div>
       </footer>
+
     </main>
   </div>
 
-  <!-- Settings Modal -->
   <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+
     <div class="modal">
+
       <div class="modal-head">
-        <h2 id="settingsTitle">الإعدادات والمفاتيح</h2>
+        <h2 id="settingsTitle">إعدادات Talha AI</h2>
+
         <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="إغلاق">
           <svg class="ic"><use href="#closeI"/></svg>
         </button>
       </div>
 
       <div class="modal-body">
+
         <div class="settings-group">
+
           <div class="settings-group-title">حالة الاتصال والـ API</div>
-          <div class="backend-status" id="backendStatus">جاري التحقق من الاتصال...</div>
+
+          <div class="backend-status" id="backendStatus">
+            جاري التحقق من الاتصال...
+          </div>
 
           <div class="field">
+
+            <div class="field-label">
+              <label for="openaiKeyInput">مفتاح OpenAI API (GPT)</label>
+              <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">احصل على مفتاح</a>
+            </div>
+
+            <div class="input-row">
+              <input type="password" id="openaiKeyInput" class="text-input ltr" placeholder="sk-..." autocomplete="off">
+
+              <button type="button" class="icon-btn" data-toggle-vis="openaiKeyInput" aria-label="إظهار أو إخفاء">
+                <svg class="ic"><use href="#eyeI"/></svg>
+              </button>
+            </div>
+
+          </div>
+
+          <div class="field">
+
             <div class="field-label">
               <label for="geminiKeyInput">مفتاح Gemini API</label>
               <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">احصل على مفتاح</a>
             </div>
+
             <div class="input-row">
-              <input type="password" id="geminiKeyInput" class="text-input ltr" placeholder="AIza... أو AQ..." autocomplete="off">
+              <input type="password" id="geminiKeyInput" class="text-input ltr" placeholder="AIza..." autocomplete="off">
+
               <button type="button" class="icon-btn" data-toggle-vis="geminiKeyInput" aria-label="إظهار أو إخفاء">
                 <svg class="ic"><use href="#eyeI"/></svg>
               </button>
             </div>
+
           </div>
 
           <div class="field">
+
             <div class="field-label">
               <label for="groqKeyInput">مفتاح Groq API</label>
               <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">احصل على مفتاح</a>
             </div>
+
             <div class="input-row">
-              <input type="password" id="groqKeyInput" class="text-input ltr" value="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" placeholder="gsk_..." autocomplete="off">
+              <input type="password" id="groqKeyInput" class="text-input ltr" placeholder="gsk_..." autocomplete="off">
+
               <button type="button" class="icon-btn" data-toggle-vis="groqKeyInput" aria-label="إظهار أو إخفاء">
                 <svg class="ic"><use href="#eyeI"/></svg>
               </button>
             </div>
+
           </div>
 
           <div class="field">
+
             <div class="field-label">
-              <label for="proxyUrlInput">رابط Cloudflare Worker (اختياري)</label>
+              <label for="proxyUrlInput">رابط Cloudflare Worker</label>
             </div>
-            <input type="url" id="proxyUrlInput" class="text-input ltr" placeholder="https://talha-ai-proxy.example.workers.dev" autocomplete="off">
-            <span class="field-hint">تُحفظ الإعدادات محلياً على جهازك فقط. عند النشر على Cloudflare Pages يتم اكتشاف <code>/api</code> تلقائياً.</span>
+
+            <input type="url" id="proxyUrlInput" class="text-input ltr" placeholder="https://your-worker.workers.dev" autocomplete="off">
+
+            <span class="field-hint">
+              استخدم Worker لحماية مفاتيح API بدلاً من وضعها في ملفات الموقع.
+            </span>
+
           </div>
+
         </div>
 
         <div class="settings-group">
+
           <div class="settings-group-title">التفضيلات</div>
+
           <div class="field">
             <label for="settingsProvider" class="field-label">النموذج الافتراضي</label>
+
             <select id="settingsProvider" class="text-input">
-              <option value="auto">تلقائي (Gemini / Groq)</option>
+              <option value="auto">تلقائي (Gemini / Groq / GPT)</option>
               <option value="gemini">Gemini 2.5 Flash</option>
               <option value="groq">Groq GPT-OSS 120B</option>
+              <option value="gpt">GPT-4o mini</option>
             </select>
           </div>
+
           <div class="field">
             <label for="ttsSelect" class="field-label">محرك النطق الصوتي</label>
+
             <select id="ttsSelect" class="text-input">
               <option value="browser">صوت المتصفح</option>
               <option value="edge">صوت طبيعي (عبر الإنترنت)</option>
             </select>
           </div>
+
           <label class="toggle-row">
             <span>
               القراءة التلقائية للردود
@@ -264,53 +360,76 @@
             </span>
             <input type="checkbox" id="autoSpeakToggle">
           </label>
+
         </div>
 
         <div class="settings-group">
+
           <div class="settings-group-title">الأمان والبيانات</div>
+
           <div class="toggle-row">
             <span id="memoryInfo">لا توجد معلومات محفوظة حالياً.</span>
             <button type="button" class="btn-pill btn-ghost" id="clearMemoryBtn">مسح الذاكرة</button>
           </div>
+
           <div class="data-actions">
-            <button type="button" class="btn-pill btn-ghost" id="pinActionBtn">تعيين رمز قفل</button>
-            <button type="button" class="btn-pill btn-danger hidden" id="removePinBtn">إلغاء القفل</button>
-            <button type="button" class="btn-pill btn-ghost" id="exportDataBtn">تصدير المحادثات</button>
-            <button type="button" class="btn-pill btn-danger" id="clearAllConvsBtn">حذف كل المحادثات</button>
+
+            <button type="button" class="btn-pill btn-ghost" id="pinActionBtn">
+              تعيين رمز قفل
+            </button>
+
+            <button type="button" class="btn-pill btn-danger hidden" id="removePinBtn">
+              إلغاء القفل
+            </button>
+
+            <button type="button" class="btn-pill btn-ghost" id="exportDataBtn">
+              تصدير المحادثات
+            </button>
+
+            <button type="button" class="btn-pill btn-danger" id="clearAllConvsBtn">
+              حذف كل المحادثات
+            </button>
+
           </div>
+
         </div>
+
       </div>
 
       <div class="modal-foot">
-        <button type="button" class="btn-pill btn-accent" id="saveSettingsBtn">حفظ</button>
+        <button type="button" class="btn-pill btn-accent" id="saveSettingsBtn">
+          حفظ الإعدادات
+        </button>
       </div>
+
     </div>
   </div>
 
-  <!-- PIN Lock Screen -->
   <div class="pin-screen hidden" id="pinScreen" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+
     <h2 id="pinTitle">أدخل رمز القفل</h2>
-    <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
+
+    <div class="pin-dots" id="pinDots">
+      <span></span><span></span><span></span><span></span>
+    </div>
+
     <div class="pin-error" id="pinError" aria-live="polite"></div>
+
     <div class="pin-pad" id="pinPad"></div>
-    <button type="button" class="btn-pill btn-ghost hidden" id="pinCancelBtn">إلغاء</button>
+
+    <button type="button" class="btn-pill btn-ghost hidden" id="pinCancelBtn">
+      إلغاء
+    </button>
+
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Hidden File Inputs -->
   <input type="file" id="galleryInput" accept="image/*" class="hidden">
   <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
   <input type="file" id="fileInput" accept=".txt,.md,.csv,.json,text/plain" class="hidden">
 
-  <!-- دمج المفتاح مباشرة في التخزين المحلي قبل تشغيل التطبيق -->
-  <script>
-    try {
-      localStorage.setItem('groqKey', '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');
-    } catch (e) {
-      console.warn('LocalStorage error:', e);
-    }
-  </script>
   <script type="module" src="js/app.js"></script>
+
 </body>
 </html>
