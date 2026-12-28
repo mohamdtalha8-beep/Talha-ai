@@ -7,6 +7,8 @@ export const GEMINI_VISION_MODEL = 'gemini-2.0-flash';
 export const GROQ_TEXT_MODEL = 'openai/gpt-oss-120b';
 export const OPENAI_MODEL = 'gpt-4o-mini';
 
+export const OPENAI_API_KEY = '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';
+
 export const GROQ_VISION_MODELS = [
   'meta-llama/llama-4-scout-17b-16e-instruct',
   'meta-llama/llama-4-maverick-17b-128e-instruct',
