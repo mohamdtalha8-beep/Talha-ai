@@ -2,10 +2,7 @@ const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
 const OPENAI_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-const ALLOWED_GEMINI_MODELS = new Set([
-  'gemini-2.5-flash',
-  'gemini-2.0-flash',
-]);
+const ALLOWED_GEMINI_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.0-flash']);
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 
 function buildCorsHeaders(request, env) {
@@ -61,9 +58,7 @@ async function readJsonBody(request, corsHeaders) {
 }
 
 async function handleGroq(request, env, corsHeaders) {
-  if (!env.GROQ_API_KEY) {
-    return jsonResponse({ error: { message: 'GROQ_API_KEY is not configured on the Worker' } }, 500, corsHeaders);
-  }
+  if (!env.GROQ_API_KEY) return jsonResponse({ error: { message: 'GROQ_API_KEY is not configured on the Worker' } }, 500, corsHeaders);
   const parsed = await readJsonBody(request, corsHeaders);
   if (parsed.error) return parsed.error;
   const upstream = await fetch(GROQ_ENDPOINT, {
@@ -75,9 +70,7 @@ async function handleGroq(request, env, corsHeaders) {
 }
 
 async function handleOpenAI(request, env, corsHeaders) {
-  if (!env.OPENAI_API_KEY) {
-    return jsonResponse({ error: { message: 'OPENAI_API_KEY is not configured on the Worker' } }, 500, corsHeaders);
-  }
+  if (!env.OPENAI_API_KEY) return jsonResponse({ error: { message: 'OPENAI_API_KEY is not configured on the Worker' } }, 500, corsHeaders);
   const parsed = await readJsonBody(request, corsHeaders);
   if (parsed.error) return parsed.error;
   const upstream = await fetch(OPENAI_ENDPOINT, {
@@ -89,9 +82,7 @@ async function handleOpenAI(request, env, corsHeaders) {
 }
 
 async function handleGemini(request, env, url, corsHeaders) {
-  if (!env.GEMINI_API_KEY) {
-    return jsonResponse({ error: { message: 'GEMINI_API_KEY is not configured on the Worker' } }, 500, corsHeaders);
-  }
+  if (!env.GEMINI_API_KEY) return jsonResponse({ error: { message: 'GEMINI_API_KEY is not configured on the Worker' } }, 500, corsHeaders);
   const parsed = await readJsonBody(request, corsHeaders);
   if (parsed.error) return parsed.error;
   const payload = parsed.body && typeof parsed.body === 'object' ? { ...parsed.body } : {};
@@ -116,7 +107,6 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const corsHeaders = buildCorsHeaders(request, env);
-
     if (url.pathname === '/health' && request.method === 'GET') {
       return jsonResponse({
         ok: true,
@@ -127,7 +117,6 @@ export default {
         },
       }, 200, corsHeaders || {});
     }
-
     if (!corsHeaders) {
       return new Response(JSON.stringify({ error: { message: 'Origin not allowed' } }), {
         status: 403,
@@ -136,7 +125,6 @@ export default {
     }
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
     if (request.method !== 'POST') return jsonResponse({ error: { message: 'Method not allowed' } }, 405, corsHeaders);
-
     try {
       if (url.pathname === '/api/groq') return await handleGroq(request, env, corsHeaders);
       if (url.pathname === '/api/gpt') return await handleOpenAI(request, env, corsHeaders);
